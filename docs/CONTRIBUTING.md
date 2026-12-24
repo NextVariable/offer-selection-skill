@@ -1,7 +1,7 @@
 # Contributing to Offer Selection
 
-Offer Selection is a Domain-Specific Decision Harness distributed as the
-`offer-selection-skill` Agent Skill. Codex CLI is the formally supported host.
+Offer Selection is the `offer-selection-skill` Agent Skill with an optional
+local decision Harness. Codex CLI is the formally supported host.
 Start with the [README](../README.md) and [repository governance](../AGENTS.md).
 
 v2.0.0 is stable and feature development is frozen. Use a public topic branch

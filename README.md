@@ -1,8 +1,15 @@
 # Offer Selection
 
-**Domain-Specific Decision Harness for Postgraduate Offer Selection**
+**帮你比较已拿到的硕士 Offer，判断哪一份值得接，什么条件会改变结论。**
 
-已经拿到硕士 Offer 时，Offer Selection 帮你判断哪个项目值得接受，或是否应该保留其他选择。它以 **Agent Skill** 分发，正式支持 **Codex CLI**。当前稳定版为 [v2.0.0](https://github.com/NextVariable/offer-selection-skill/releases/tag/v2.0.0)，项目进入维护模式。
+这是一个正式支持 Codex CLI 的 Agent Skill。你可以用自然语言提问。需要分多次调研、保存证据或恢复进度时，可选用随附的本地 Harness。
+
+| 你的问题 | 预期回答 |
+|---|---|
+| “只核对两份 Offer 的学制和标价学费。” | 按项目列明学制、币种、计费口径、适用年份和来源。缺失信息单列。 |
+| “我准备回国做产品运营，预算上限 45 万，应该接哪一份？” | 先给建议或指出决定性缺口，再解释岗位机会、资格、总成本、风险和改变结论的条件。 |
+
+当前稳定版为 [v2.0.0](https://github.com/NextVariable/offer-selection-skill/releases/tag/v2.0.0)，项目处于维护模式。表中的单独核对功能尚未发布。下方安装命令仍指向稳定版。
 
 ## 核心能力
 
@@ -39,7 +46,7 @@ bash maintenance/install.sh --platform codex
 
 先明确你目前的起点、目标和主要差距，再推演接受每份 Offer 后的毕业画像。资格决定能否进入目标招聘或研究路径；在可行的路径上，再比较毕业时的竞争力、成本回报和风险。项目排名、城市资源与校友网络的价值取决于目标市场和你的实际可及性。就业结果接近时可以保留并列；目标有关键缺口时可以给出有条件建议，或建议暂不接受任何 Offer。[决策方法说明](docs/DECISION_PHILOSOPHY.md)
 
-## Harness 架构
+## 工作原理与可选的本地 Harness
 
 | 层级 | 职责 |
 |---|---|
@@ -62,7 +69,7 @@ Harness 是项目自带的可选 Python 执行层，只使用标准库，执行�
 
 本地程序可检查证据记录的结构、范围和适用期。网页是否支持具体主张，需要 Agent 或审查者读过原文后判断。案例验收只覆盖明确记录的流程；实际招聘、签证与升学仍取决于具体条件。[已知限制](docs/KNOWN_LIMITATIONS.md)
 
-申请评估只需提供决策相关背景。分享前请移除姓名、学号、联系方式及录取信上的身份信息。[隐私说明](docs/PRIVACY.md)
+做选择时只需提供决策相关背景。分享前请移除姓名、学号、联系方式及录取信上的身份信息。[隐私说明](docs/PRIVACY.md)
 
 ## 文档与许可
 

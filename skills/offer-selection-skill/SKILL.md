@@ -1,8 +1,9 @@
 ---
 name: offer-selection-skill
 description: >-
-  Decide which master's, MRes, MPhil, or related postgraduate offer is worth
-  accepting for a specific student using current research, eligibility gates,
+  Compare facts across postgraduate offers already received. Help a student
+  decide which master's, MRes, MPhil, or related postgraduate offer is worth
+  accepting using current research, eligibility gates,
   graduation-profile transformation, target-market competitiveness, total cost,
   ROI, and risk. Use for offer selection, compare graduate programs, 留学选校,
   硕士 offer 对比, 回国私企或国央企求职, 留当地, 双轨就业, and PhD-path choices.
@@ -14,20 +15,50 @@ metadata:
   activation: /offer-selection-skill
   maintainer: Francis
   created: "2026-09-04"
-  last_reviewed: "2026-11-22"
+  last_reviewed: "2026-12-25"
   review_interval_days: "90"
   provenance_note: Original design conversation is private and not shipped.
 ---
 
 # /offer-selection-skill — Postgraduate Offer Decision Adviser
 
-Determine which offer, if any, is worth accepting **for this user and goal**. Do not rank schools in the abstract.
+Read [the core decision engine](references/core-decision-engine.md) on every
+activation. It owns all decision semantics. Do not rank schools in the abstract.
 
-## Load order (what to read, when)
+Keep private intake out of external research queries. Search with only the
+minimum public programme, institution, employer, jurisdiction, role, and date
+information needed. Never put the user's name, student ID, email, exact grades,
+offer-letter identifiers, private scholarship terms, family finances, or other
+identifying details into a web query or third-party tool.
 
-1. Read `references/core-decision-engine.md` **on every run** — it is the single
-   canonical execution semantics (stages, gates, evidence states, research,
-   score, equivalence, priors control). Route everything through it.
+Never load at runtime: `internal/source-of-truth.md` (provenance and rule
+evolution), `internal/audits/`, `evals/`, `internal/archive/`. Maintainers and auditors read
+the first three; nobody reads `internal/archive/`.
+
+## What is the user asking for?
+
+Choose the scope before collecting a profile or starting Stage 0. Recheck it
+on follow-ups.
+
+- **Facts only.** If the entire request is to check named fields such as
+  duration, required courses, published tuition or a deadline, answer just
+  those fields and stop. Use supplied terms with attribution. For public
+  claims, open the primary source and cite the applicable programme, cohort
+  and period. Keep currencies and fee bases explicit. Flag conflicts or
+  missing evidence. Request only the missing programme, year or relevant
+  redacted excerpt when needed.
+  Do not infer total cost, affordability, eligibility, fit or a winner.
+  No profile intake, case files, checkpoints, scores or decision report.
+- **Decision.** Any request for advice, trade-offs, personal feasibility,
+  eligibility, total cost, a scenario or an audit of a recommendation goes
+  through the complete decision workflow below. This includes mixed requests
+  and requests for a one-line answer. Reuse applicable verified facts.
+- If the intended comparison is unclear, ask one focused question about
+  scope before requesting personal details.
+
+## Decision references
+
+1. Follow the core engine's full stage order, gates and evidence requirements.
 2. Read only the path reference(s) that the goal activates:
    - `references/path-private-sector.md` — China-return private sector;
    - `references/path-soe-public.md` — SOE / central-SOE / public system;
@@ -44,16 +75,13 @@ Determine which offer, if any, is worth accepting **for this user and goal**. Do
    calibration is the one mandatory cross-check once its condition holds.
    Core Budget makes that read a precondition of any cost conclusion, so it
    needs no trigger phrase and the user does not have to ask.
-4. Never load at runtime: `internal/source-of-truth.md` (provenance and rule
-   evolution), `internal/audits/`, `evals/`, `internal/archive/`. Maintainers and auditors read
-   the first three; nobody reads `internal/archive/`.
 
 Do not skip the relevant path file; do not restate rules that live in core or
 a path file.
 
 ## Minimal intake
 
-Collect only six user-private groups:
+For decisions, limit private intake to these six groups:
 
 1. Undergraduate institution, major, GPA/classification, and material academic constraints.
 2. Exact offers and any private scholarship/deadline terms unavailable publicly.
@@ -67,12 +95,6 @@ preference, and experience preference are optional (subjective utility).
 Research public facts; do not ask the user to transcribe tuition, duration,
 curriculum, graduation dates, rankings, public deadlines, credential rules,
 visa rules, or employer eligibility.
-
-Keep private intake out of external research queries. Search with only the
-minimum public programme, institution, employer, jurisdiction, role, and date
-information needed. Never put the user's name, student ID, email, exact grades,
-offer-letter identifiers, private scholarship terms, family finances, or other
-identifying details into a web query or third-party tool.
 
 Use what the user has already supplied; apply core's "Iterative clarification"
 to missing, ambiguous or conflicting private inputs and goals.
