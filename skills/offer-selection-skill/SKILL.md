@@ -1,13 +1,11 @@
 ---
 name: offer-selection-skill
 description: >-
-  Compare facts across postgraduate offers already received. Help a student
-  decide which master's, MRes, MPhil, or related postgraduate offer is worth
-  accepting using current research, eligibility gates,
-  graduation-profile transformation, target-market competitiveness, total cost,
-  ROI, and risk. Use for offer selection, compare graduate programs, 留学选校,
-  硕士 offer 对比, 回国私企或国央企求职, 留当地, 双轨就业, and PhD-path choices.
-  Do not use for admission-chance prediction or application writing alone.
+  Compare received postgraduate offers (硕士选校、留学预算、留位费、换校现金缺口).
+  When switching schools check all deposits and refund dates. If unclear,
+  show both the guaranteed and conditional cash limits. For
+  advice check eligibility, career paths, ROI and risk. Exclude admissions
+  odds, application writing, translation and employment offers.
 license: MIT
 metadata:
   author: Francis and OpenAI Codex
@@ -15,7 +13,7 @@ metadata:
   activation: /offer-selection-skill
   maintainer: Francis
   created: "2026-09-04"
-  last_reviewed: "2026-12-25"
+  last_reviewed: "2026-12-26"
   review_interval_days: "90"
   provenance_note: Original design conversation is private and not shipped.
 ---
@@ -38,10 +36,15 @@ the first three; nobody reads `internal/archive/`.
 
 ## What is the user asking for?
 
-- **Decision or mixed request.** Advice, trade-offs, personal feasibility,
-  eligibility, total cost, scenarios and audits of a recommendation require
-  the decision references below. This includes “列学费，顺便说哪个更值”
-  and one-line recommendations. Reuse applicable verified facts.
+- **Numbers only.** For a subtotal, balance, payment gap or break-even
+  amount from supplied terms, use only the cash arithmetic in core § Budget.
+  Check every alternative separately, including money already paid elsewhere.
+  Return the requested figures and material conditions, then stop. No profile,
+  scoring, state, external estimates or recommendation.
+- **Decision or mixed request.** Personal affordability, feasibility,
+  eligibility, ranking, advice or an audit requires the full decision path,
+  even for one line. “能不能读” or “哪个更值” is a decision. A subtotal
+  cannot clear a gate. Reuse verified facts.
 - **Facts only.** For named fields such as duration, tuition, required courses
   or a deadline, answer only those fields and stop. Use the supplied excerpt
   with attribution. For public claims, check and cite the primary source for
@@ -54,14 +57,13 @@ the first three; nobody reads `internal/archive/`.
   letters, “帮我比较一下” alone calls for “你想对比哪几项信息，还是想让我帮你选？”
   Skip this question when earlier context already establishes the scope.
 
-For facts and clarification, skip all decision references, scripts, case
-files, checkpoints, scores and reports. The remaining instructions apply
-only to decisions.
+For facts and clarification skip all references and case work. The remaining
+workflow is for decisions. Arithmetic alone uses just the budget section.
 
 ## Decision references
 
 1. Read [the core decision engine](references/core-decision-engine.md) before
-   making a decision. It owns the stage order, gates and evidence requirements.
+   making a decision. For supplied figures alone use its Budget section.
 2. Read only the path reference(s) that the goal activates:
    - `references/path-private-sector.md` — China-return private sector;
    - `references/path-soe-public.md` — SOE / central-SOE / public system;

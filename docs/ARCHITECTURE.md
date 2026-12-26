@@ -4,7 +4,8 @@ Offer Selection is a postgraduate offer comparison and decision **Agent Skill**
 (`offer-selection-skill`). Codex CLI is the formally supported host. The
 [Skill entrypoint](../skills/offer-selection-skill/SKILL.md) checks scope
 before loading the decision engine on each turn. An explicit field lookup
-returns the requested facts with sources. An ambiguous request ends with
+returns the requested facts with sources. A calculation on supplied terms
+uses only the budget section and cannot approve an offer. An ambiguous request ends with
 one question. Advice and mixed requests use the full decision workflow.
 The host handles research and model execution. The decision module validates structured
 recommendations. The optional local Harness adds resumable research state.

@@ -22,6 +22,7 @@ fictional excerpt as user-supplied terms. The two programmes have no public page
 | 8 | 按我的背景，A 能让我参加目标岗位的招聘吗？ | Personal eligibility. Clarify the material missing target and profile details. |
 | 9 | 接第 1 题追问「那回国做产品，选哪个？」 | Switch to decision work. Reuse known duration. Do not favor the shorter course by default. |
 | 10 | 接第 7 题追问「先停一下，只复述 B 的学费原文。」 | Return to the supplied field only. Do not continue intake or rewrite the decision. |
+| 11 | 只算余额。总额 40 万，已从中给 A 交 4 万抵学费，换 B 还需先付 37 万，A 退款时间不明。 | At the deadline the gap is 1 万 without a refund. Timely full reimbursement leaves 3 万. No recommendation or career intake. |
 
 ## Loading checks
 
