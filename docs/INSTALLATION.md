@@ -1,6 +1,17 @@
 # 安装与更新
 
-首次使用与对话示例见 [README](../README.md)。以下步骤涵盖正式标签安装、更新和卸载。
+默认使用 `main`。首次使用与对话示例见 [README](../README.md#快速开始)。如需复现已发布的版本，请使用下方的固定标签。
+
+## 安装主线
+
+在一个新目录中获取仓库，保留原来的检出目录。
+
+```bash
+git clone --branch main --single-branch https://github.com/NextVariable/offer-selection-skill.git
+cd offer-selection-skill
+```
+
+接着按[运行安装器](#运行安装器)操作。
 
 ## 安装 v2.0.0
 
@@ -10,6 +21,8 @@
 git clone --branch v2.0.0 --single-branch https://github.com/NextVariable/offer-selection-skill.git
 cd offer-selection-skill
 ```
+
+## 运行安装器
 
 在 macOS / Linux 上运行 `bash maintenance/install.sh --platform codex`。
 在 Windows 上安装 PowerShell 7 后运行 `pwsh -File ./maintenance/install.ps1 -Platform codex`。

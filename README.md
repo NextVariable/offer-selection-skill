@@ -11,7 +11,7 @@
 | “帮我比较一下。”（未说明想比较什么） | 先问你想对比具体信息，还是需要选校建议。 |
 | “我准备回国做产品运营，预算上限 45 万，应该接哪一份？” | 先给建议或指出决定性缺口，再解释岗位机会、资格、总成本、风险和改变结论的条件。 |
 
-当前稳定版为 [v2.0.0](https://github.com/NextVariable/offer-selection-skill/releases/tag/v2.0.0)，项目处于维护模式。当前分支会先区分核对、澄清和决策。核对和澄清时跳过完整决策规则，这项调整尚未发布。下方安装命令仍指向稳定版。
+默认安装 `main`。只核对信息时直接给对照表，意图不清时先澄清，需要选校建议时再做完整判断。要复现已发布的 [v2.0.0](https://github.com/NextVariable/offer-selection-skill/releases/tag/v2.0.0)，请按[固定版本安装说明](docs/INSTALLATION.md#安装-v200)操作。
 
 ## 核心能力
 
@@ -24,15 +24,15 @@
 
 ## 快速开始
 
-在已安装 Codex CLI 的 macOS 或 Linux 上，从正式标签安装：
+在已安装 Codex CLI 的 macOS 或 Linux 上，使用新目录安装主线版本。
 
 ```bash
-git clone --branch v2.0.0 --single-branch https://github.com/NextVariable/offer-selection-skill.git
+git clone --branch main --single-branch https://github.com/NextVariable/offer-selection-skill.git
 cd offer-selection-skill
 bash maintenance/install.sh --platform codex
 ```
 
-安装后开启一个新的 Codex 会话。完整流程需要 Python 3.10+、本地工作目录写入权限和联网研究能力。[Windows 与其他安装方式](docs/INSTALLATION.md#安装-v200)
+安装后开启一个新的 Codex 会话。完整流程需要 Python 3.10+、本地工作目录写入权限和联网研究能力。[Windows 与其他安装方式](docs/INSTALLATION.md)
 
 ## 使用示例
 
