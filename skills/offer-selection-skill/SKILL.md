@@ -2,8 +2,8 @@
 name: offer-selection-skill
 description: >-
   Compare received postgraduate offers (硕士选校、留学预算、留位费、换校现金缺口).
-  When switching schools check all deposits and refund dates. If unclear,
-  show both the guaranteed and conditional cash limits. For
+  Check deposits and peak cash gaps in payment order. Same-day funds may
+  arrive too late. Show both bounds if the order is unknown. For
   advice check eligibility, career paths, ROI and risk. Exclude admissions
   odds, application writing, translation and employment offers.
 license: MIT

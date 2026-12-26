@@ -129,8 +129,10 @@ An applied deposit is part of tuition. When switching, subtract payments
 already made from original cash and add back only refunds received by that
 deadline. Include forfeited amounts in net cost. If refundability or timing
 is missing, give the no-refund bound and the conditional bound (or formula).
-Late reimbursements cannot fund earlier bills. A temporary hold restricts
-cash until release; do not charge the same living expenses twice. Never
+Track the lowest available balance after each event. Credits on the same
+day or in the same month cannot cover earlier payments. If order is unclear,
+show the peak gap both ways. A hold restricts cash until release. Do not
+charge the same living expenses twice. Never
 treat a partial calculation as an all-in affordability decision.
 
 `Net Cash Cost = tuition + living cost + mandatory fees + other necessary cash expenses − scholarship/grant`.
