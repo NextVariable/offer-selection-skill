@@ -1,6 +1,6 @@
 # Core decision engine — canonical execution semantics
 
-> Single owner of *how to execute* an offer decision. Loaded on every run.
+> Single owner of *how to execute* an offer decision. Loaded for every decision.
 > Provenance and the derivation history of these rules live in
 > `internal/source-of-truth.md` (never loaded at runtime). Conditional priors and
 > calibration anchors live in `references/priors-and-calibration.md`. Path-specific

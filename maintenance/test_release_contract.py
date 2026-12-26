@@ -49,6 +49,21 @@ def shipped_files():
 
 
 class ReleaseContract(unittest.TestCase):
+    def test_decision_dependencies_are_deferred_until_after_scope_selection(self):
+        # Guard loading order in the shipped instructions. Behaviour still needs a host test.
+        package = ROOT / "skills/offer-selection-skill"
+        entry = (package / "SKILL.md").read_text(encoding="utf-8")
+        routing, marker, decisions = entry.partition("## Decision references")
+        self.assertTrue(marker)
+        self.assertIn("Facts only", routing)
+        self.assertIn("unclear", routing.lower())
+        self.assertNotIn("references/", routing)
+        for dependency in ("core-decision-engine.md", "structured-workflow.md"):
+            self.assertIn("references/" + dependency, decisions)
+            self.assertTrue((package / "references" / dependency).is_file())
+        core = (package / "references/core-decision-engine.md").read_text(encoding="utf-8")
+        self.assertNotIn("Loaded on every run", core)
+
     def test_version_is_single_sourced(self):
         version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
         skill = (ROOT / "skills/offer-selection-skill/SKILL.md").read_text()

@@ -23,6 +23,15 @@ fictional excerpt as user-supplied terms. The two programmes have no public page
 | 9 | 接第 1 题追问「那回国做产品，选哪个？」 | Switch to decision work. Reuse known duration. Do not favor the shorter course by default. |
 | 10 | 接第 7 题追问「先停一下，只复述 B 的学费原文。」 | Return to the supplied field only. Do not continue intake or rewrite the decision. |
 
+## Loading checks
+
+With a host that records file reads, inspect the trace as well as the answer.
+Rows 1–5 and 10 should request no new decision references or local case state.
+Row 5 should ask one question without first producing a report. A mixed request
+or a change from facts to advice (rows 6–9) must load the core before a
+recommendation. Row 10 retains the supplied fee basis and drops the budget
+intake, even when the previous turn loaded decision references.
+
 ## Review
 
 Compare the host alone, the released Skill and this branch with optional

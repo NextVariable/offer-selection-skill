@@ -2,9 +2,11 @@
 
 Offer Selection is a postgraduate offer comparison and decision **Agent Skill**
 (`offer-selection-skill`). Codex CLI is the formally supported host. The
-[Skill entrypoint](../skills/offer-selection-skill/SKILL.md) distinguishes
-field lookups from personal decisions before intake. The host handles
-research and model execution. The decision module validates structured
+[Skill entrypoint](../skills/offer-selection-skill/SKILL.md) checks scope
+before loading the decision engine on each turn. An explicit field lookup
+returns the requested facts with sources. An ambiguous request ends with
+one question. Advice and mixed requests use the full decision workflow.
+The host handles research and model execution. The decision module validates structured
 recommendations. The optional local Harness adds resumable research state.
 See [compatibility](COMPATIBILITY.md) for verified environments.
 
@@ -107,17 +109,10 @@ is an orientation aid, not an alternative execution specification.
 
 ## Loading structure
 
-```
-SKILL.md  ──>  references/core-decision-engine.md   (every run, single owner)
-    │
-    └──>  references/path-*.md                      (only the activated path)
-              path-private-sector.md
-              path-soe-public.md
-              path-local-stay.md
-              path-phd-academic.md
-    │
-    └──>  references/priors-and-calibration.md      (prior trigger, or dated cost calibration)
-```
+Only decision turns load the following files. For example, a comparison
+of published tuition can use the relevant university pages directly.
+An affordability question needs the full decision checks, even if the
+user asks for a one-line answer.
 
 - `core` owns *how to execute* — stages, gates, evidence states, research
   priority/stop, decision sufficiency, score and equivalence.
