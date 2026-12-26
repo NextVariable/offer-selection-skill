@@ -1,8 +1,8 @@
 # Offer Selection — repository governance
 
-Offer Selection is a Domain-Specific Decision Harness for Postgraduate Offer
-Selection. It ships as the `offer-selection-skill` Agent Skill with formal support
-for Codex CLI. The host provides model execution and web research.
+Offer Selection is the `offer-selection-skill` Agent Skill for postgraduate
+offer decisions. It ships with an optional local decision Harness. Codex CLI
+is the formally supported host and provides model execution and web research.
 
 **STABLE RELEASED / FEATURE FROZEN / MAINTENANCE MODE.** Preserve the install
 identifier and paths. Scope changes to maintenance, documentation, or
@@ -14,7 +14,7 @@ See [Architecture](docs/ARCHITECTURE.md) for execution boundaries.
 | Layer | Path | Who reads it |
 |---|---|---|
 | Runtime entrypoint | `skills/offer-selection-skill/SKILL.md` | runtime agent, every activation |
-| Execution semantics (single owner) | `skills/offer-selection-skill/references/core-decision-engine.md` | runtime agent, every run |
+| Execution semantics (single owner) | `skills/offer-selection-skill/references/core-decision-engine.md` | runtime agent, every decision or mixed request |
 | Path rules | `skills/offer-selection-skill/references/path-{private-sector,soe-public,local-stay,phd-academic}.md` | runtime agent, when the path activates |
 | Conditional priors and dated calibration | `skills/offer-selection-skill/references/priors-and-calibration.md` | runtime agent when a prior trigger fires, and whenever the operative year has a mandatory cost calibration |
 

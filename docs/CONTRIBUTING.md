@@ -1,7 +1,7 @@
 # Contributing to Offer Selection
 
-Offer Selection is a Domain-Specific Decision Harness distributed as the
-`offer-selection-skill` Agent Skill. Codex CLI is the formally supported host.
+Offer Selection is the `offer-selection-skill` Agent Skill with an optional
+local decision Harness. Codex CLI is the formally supported host.
 Start with the [README](../README.md) and [repository governance](../AGENTS.md).
 
 v2.0.0 is stable and feature development is frozen. Use a public topic branch
@@ -25,9 +25,9 @@ change it in its owner:
 | File | What it owns | When it is read |
 |---|---|---|
 | `skills/offer-selection-skill/SKILL.md` | Intake, load order, output contract, gotchas | Every run |
-| `skills/offer-selection-skill/references/core-decision-engine.md` | **The execution semantics** — Stage 0–7, gates, evidence states, decision sufficiency, research priority/stop, scoring, equivalence | Every run |
+| `skills/offer-selection-skill/references/core-decision-engine.md` | **The execution semantics** — Stage 0–7, gates, evidence states, decision sufficiency, research priority/stop, scoring, equivalence | Decisions and mixed requests |
 | `skills/offer-selection-skill/references/path-{private-sector,soe-public,local-stay,phd-academic}.md` | Path-specific business rules | When that path activates |
-| `skills/offer-selection-skill/references/priors-and-calibration.md` | Labelled conditional priors and calibration anchors | Only when a prior trigger fires |
+| `skills/offer-selection-skill/references/priors-and-calibration.md` | Labelled conditional priors and calibration anchors | When a prior trigger fires or the operative year requires a cost calibration |
 
 The public repository carries the runtime package, public documentation,
 synthetic examples, installers, and deterministic verification. Maintainers keep

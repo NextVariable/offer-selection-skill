@@ -2,6 +2,6 @@
   "name": "offer-selection-skill",
   "version": "2.0.0",
   "release_status": "stable",
-  "description": "Evidence-driven postgraduate offer selection with a local decision harness: eligibility gates, graduation-profile transformation, target-market competitiveness, total cost, ROI, risk, research orchestration and auditable evidence state.",
+  "description": "Compare postgraduate offers, check terms and choose based on career goals, eligibility and cost. Includes optional local checkpoints for longer decisions.",
   "author": {"name": "Francis and OpenAI Codex"}
 }

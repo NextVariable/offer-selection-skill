@@ -1,11 +1,15 @@
 # Offer Selection Architecture
 
-Offer Selection is a **Domain-Specific Decision Harness for Postgraduate Offer
-Selection**, distributed as the `offer-selection-skill` Agent Skill. Codex CLI
-is the formally supported host. The Skill owns the domain workflow; the host
-provides browsing and model execution; the local Harness tracks the workflow
-and uses the decision module to validate case and report state. See
-[compatibility](COMPATIBILITY.md) for verified environments.
+Offer Selection is a postgraduate offer comparison and decision **Agent Skill**
+(`offer-selection-skill`). Codex CLI is the formally supported host. The
+[Skill entrypoint](../skills/offer-selection-skill/SKILL.md) checks scope
+before loading the decision engine on each turn. An explicit field lookup
+returns the requested facts with sources. A calculation on supplied terms
+uses only the budget section and cannot approve an offer. An ambiguous request ends with
+one question. Advice and mixed requests use the full decision workflow.
+The host handles research and model execution. The decision module validates structured
+recommendations. The optional local Harness adds resumable research state.
+See [compatibility](COMPATIBILITY.md) for verified environments.
 
 ## v1 execution boundary
 
@@ -106,17 +110,10 @@ is an orientation aid, not an alternative execution specification.
 
 ## Loading structure
 
-```
-SKILL.md  ──>  references/core-decision-engine.md   (every run, single owner)
-    │
-    └──>  references/path-*.md                      (only the activated path)
-              path-private-sector.md
-              path-soe-public.md
-              path-local-stay.md
-              path-phd-academic.md
-    │
-    └──>  references/priors-and-calibration.md      (prior trigger, or dated cost calibration)
-```
+Only decision turns load the following files. For example, a comparison
+of published tuition can use the relevant university pages directly.
+An affordability question needs the full decision checks, even if the
+user asks for a one-line answer.
 
 - `core` owns *how to execute* — stages, gates, evidence states, research
   priority/stop, decision sufficiency, score and equivalence.

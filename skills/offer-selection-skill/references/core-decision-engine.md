@@ -1,6 +1,6 @@
 # Core decision engine — canonical execution semantics
 
-> Single owner of *how to execute* an offer decision. Loaded on every run.
+> Single owner of *how to execute* an offer decision. Loaded for every decision.
 > Provenance and the derivation history of these rules live in
 > `internal/source-of-truth.md` (never loaded at runtime). Conditional priors and
 > calibration anchors live in `references/priors-and-calibration.md`. Path-specific
@@ -122,6 +122,18 @@ material opportunity and execution constraints → ROI/risk → subjective
 utility → score mapping.
 
 ## Budget
+
+For supplied figures, separate **eventual net cost** from **cash due at
+each deadline**. Start with the stated original or remaining balance.
+An applied deposit is part of tuition. When switching, subtract payments
+already made from original cash and add back only refunds received by that
+deadline. Include forfeited amounts in net cost. If refundability or timing
+is missing, give the no-refund bound and the conditional bound (or formula).
+Track the lowest available balance after each event. Credits on the same
+day or in the same month cannot cover earlier payments. If order is unclear,
+show the peak gap both ways. A hold restricts cash until release. Do not
+charge the same living expenses twice. Never
+treat a partial calculation as an all-in affordability decision.
 
 `Net Cash Cost = tuition + living cost + mandatory fees + other necessary cash expenses − scholarship/grant`.
 

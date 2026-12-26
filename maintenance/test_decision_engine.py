@@ -412,6 +412,22 @@ class RecommendationCases(unittest.TestCase):
         self.assertTrue(full.startswith(quick))
         self.assertIn("个人增量", full)
 
+    def test_listed_tuition_alone_cannot_certify_affordability_in_either_report(self):
+        data = base()
+        data["offers"][0]["cost_complete"] = False
+        for mode in ("quick", "full"):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "gate disagrees"):
+                engine.render(data, decision(), mode)
+
+    def test_tighter_ceiling_invalidates_previous_recommendation_in_either_report(self):
+        data = base()
+        previous = decision()
+        engine.validate(data, previous)
+        data["budget"]["ceiling"] = 30
+        for mode in ("quick", "full"):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "gate disagrees"):
+                engine.render(data, previous, mode)
+
     def test_stale_foreign_offer_citation_rejected(self):
         d, out = base(), decision()
         second_offer(d)

@@ -41,7 +41,7 @@ npx skills add NextVariable/offer-selection-skill --skill offer-selection-skill 
 
 ## 脚本安装（可选）
 
-也可使用本项目脚本安装到 Codex、Claude Code 或 WorkBuddy。以下命令下载默认分支。如需安装确切的 v1.0.0 版本，使用上面的标签命令：
+也可使用本项目脚本安装到 Codex、Claude Code 或 WorkBuddy。以下命令下载默认分支。如需安装确切的 v2.0.0 版本，使用上面的标签命令：
 
 ```bash
 git clone https://github.com/NextVariable/offer-selection-skill.git
