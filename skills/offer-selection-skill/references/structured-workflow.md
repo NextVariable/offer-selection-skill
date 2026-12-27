@@ -134,9 +134,11 @@ allows it; a comparison must remain conditional if dates affect the gate.
   integrated offer's doctoral years, and never net doctoral awards against
   master's costs.
   `available` is cumulative funding through the deadline, excluding award
-  rows. Enumerate all material deadlines. Rows dated in the same month include
-  only cash available before the corresponding payment; use distinct timeline
-  indices if order within the month matters. No milestones means liquidity
+  rows. Enumerate all material deadlines. Include only funds available
+  before payment in `available`. For an award and payment with known order,
+  use distinct timeline indices consistently across offers and milestones.
+  A tied index means unknown order: the award may arrive too late. Never
+  use the same index to guarantee that funds arrived first. No milestones means liquidity
   unchecked. Stress results are separate from base feasibility.
 - Offer: `id,title,country,operative_date,cost_complete,costs,gates`; optional
   `offsets_complete` is true only when all plausible material offsets have

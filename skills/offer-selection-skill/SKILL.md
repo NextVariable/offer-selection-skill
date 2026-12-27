@@ -1,10 +1,9 @@
 ---
 name: offer-selection-skill
 description: >-
-  Compare received postgraduate offers (硕士选校、留学预算、留位费、换校现金缺口).
-  Check deposits and peak cash gaps in payment order. Same-day funds may
-  arrive too late. Show both bounds if the order is unknown. For
-  advice check eligibility, career paths, ROI and risk. Exclude admissions
+  Compare received postgraduate offers (硕士选校、留学预算、留位费).
+  Check terms and payment gaps, or help choose by comparing graduation
+  profiles, career eligibility, costs and risks. Exclude admissions
   odds, application writing, translation and employment offers.
 license: MIT
 metadata:
@@ -37,7 +36,7 @@ the first three; nobody reads `internal/archive/`.
 ## What is the user asking for?
 
 - **Numbers only.** For a subtotal, balance, payment gap or break-even
-  amount from supplied terms, use only the cash arithmetic in core § Budget.
+  amount from supplied terms, read only “Cash arithmetic” in core § Budget.
   Check every alternative separately, including money already paid elsewhere.
   Return the requested figures and material conditions, then stop. No profile,
   scoring, state, external estimates or recommendation.
@@ -63,7 +62,7 @@ workflow is for decisions. Arithmetic alone uses just the budget section.
 ## Decision references
 
 1. Read [the core decision engine](references/core-decision-engine.md) before
-   making a decision. For supplied figures alone use its Budget section.
+   making a decision. For arithmetic alone stop at the end of “Cash arithmetic”.
 2. Read only the path reference(s) that the goal activates:
    - `references/path-private-sector.md` — China-return private sector;
    - `references/path-soe-public.md` — SOE / central-SOE / public system;
@@ -126,6 +125,14 @@ or lifetime-income planning.
 For clarification turns, follow core's "Iterative clarification"; the
 recommendation presentation below applies when giving a decision.
 
+Write Quick in the user's language. Use plain words and familiar currency
+units. Leave internal codes, the itemized ledger and raw JSON for Full.
+For a single feasibility question with an explicit brevity request, do
+the same checks, then answer only that question in about 80 Chinese
+characters: conclusion, deciding gap, who can verify it. Preserve material
+caveats. Skip the comparison format below.
+
+For recommendations:
 Lead with one direct conclusion: choose X, choose conditionally by goal, no
 clear difference, or choose none. Present each offer's score/tier and decisive
 gate status as supporting information, not as the opening.

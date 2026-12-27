@@ -138,6 +138,37 @@ class BudgetCases(unittest.TestCase):
                       liquidity=[{"month": 1, "available": [100, 100]}])
         self.assertEqual(q["budget_gate"], "pass")
 
+    def test_tied_receipt_is_not_guaranteed_until_next_milestone(self):
+        q = self.cost([row("fee", "expense", [110, 110]), row("aid", "award", [20, 20])],
+                      liquidity=[{"month": i, "available": [100, 100]} for i in (0, 1)])
+        self.assertEqual((q["cash"], q["ceiling_status"], q["budget_gate"]),
+                         ((90, 90), "pass", "unresolved"))
+        self.assertEqual([(m["outflow"], m["status"]) for m in q["milestones"]],
+                         [((90, 110), "unresolved"), ((90, 90), "pass")])
+
+    def test_tied_receipt_only_blocks_when_order_matters(self):
+        for available, expected in [(110, "pass"), (89, "fail")]:
+            q = self.cost([row("fee", "expense", [110, 110]), row("aid", "award", [20, 20])],
+                          liquidity=[{"month": 0, "available": [available, available]}])
+            self.assertEqual(q["budget_gate"], expected)
+
+    def test_payment_order_blocks_stale_choice_and_shows_gap(self):
+        data, out = base(), decision()
+        data["budget"].update(ceiling=40000000, liquidity=[{"month": 0, "available": [40000000]*2}])
+        data["offers"][0]["costs"] = [row("fee", "expense", [41000000]*2),
+                                      row("grant", "award", [4000000]*2)]
+        for mode in ("quick", "full"):
+            with self.assertRaisesRegex(ValueError, "gate disagrees"):
+                engine.render(data, out, mode)
+        out.update(headline="先核实到账顺序", risks=["奖学金可能晚到"],
+                   conclusion={"type": "defer", "choices": []})
+        out["assessments"][0].update(gate="unresolved", stance="defer", score_state="nrsy")
+        quick = engine.render(data, out, "quick")
+        self.assertIn("37 万元", quick)
+        self.assertIn("0 元–1 万元", quick)
+        self.assertIn("缴费前到账", quick)
+        self.assertNotIn("nrsy", quick)
+
     def test_unknown_time_cannot_rescue_cashflow(self):
         q = self.cost([row("fee", "expense", [110, 110]), row("aid", "award", [20, 20], None)],
                       liquidity=[{"month": 0, "available": [100, 100]}])
@@ -507,14 +538,36 @@ class ScenarioCases(unittest.TestCase):
 
 
 class QuickReportCases(unittest.TestCase):
+    def test_currency_and_range_formatting_preserves_units_and_precision(self):
+        self.assertEqual(engine.money_range((0, 1000000), "CNY"), "0 元–1 万元")
+        self.assertEqual(engine.money(1000001, "CNY"), "10,000.01 元")
+        self.assertEqual(engine.money(1230000, "CNY"), "1.23 万元")
+        self.assertEqual(engine.money(12300, "JPY"), "12,300 JPY")
+        self.assertEqual(engine.money(12345, "GBP"), "123.45 GBP")
+        self.assertEqual(engine.money(12001, "KWD"), "12,001 KWD（最小单位）")
+
+    def test_synthetic_quick_explains_liquidity_without_raw_fields(self):
+        root = SCRIPT.parents[3] / "docs/examples"
+        case, result = (engine.load(root / f"offer-demo.{part}.json") for part in ("case", "decision"))
+        quick = engine.render(case, result, "quick")
+        for text in ("净支出 54 万元", "当期资金缺口 5 万元", "付款可安排", "有条件考虑", "暂不评分"):
+            self.assertIn(text, quick)
+        for text in ("nrsy", "conditional", "expense", "最小货币单位", "65,000,000", "private"):
+            self.assertNotIn(text, quick)
+        full = engine.render(case, result, "full")
+        self.assertTrue(full.startswith(quick))
+        self.assertIn("35,000,000", full)
+
+
     def test_quick_shows_cost_range_headroom_and_gate(self):
         d, out = base(), decision()
         d["budget"]["target"] = 90
         quick = engine.render(d, out, "quick")
         self.assertIn("### 费用与预算", quick)
-        self.assertIn("净现金 40–40", quick)
-        self.assertIn("余量 60–60", quick)
-        self.assertIn("预算闸门通过", quick)
+        self.assertIn("净支出 0.40 元", quick)
+        self.assertIn("距上限还剩 0.60 元", quick)
+        self.assertIn("付款节点未核对", quick)
+        self.assertNotIn("付款可安排", quick)
         self.assertIn("全项目", quick)
 
     def test_quick_names_unquantified_costs(self):
@@ -537,7 +590,7 @@ class QuickReportCases(unittest.TestCase):
                                    row("d-award", "award", [0, None], stage="doctoral")]
         quick = engine.render(d, out, "quick")
         self.assertIn("口径：仅硕士阶段", quick)
-        self.assertIn("净现金 40–40", quick)
+        self.assertIn("净支出 0.40 元", quick)
         self.assertIn("不计入 d-fee、d-award", quick)
         self.assertNotIn("未量化 d-award", quick)
 
@@ -570,22 +623,24 @@ class QuickReportCases(unittest.TestCase):
         out["conclusion"] = {"type": "defer", "choices": []}
         out["risks"] = ["Cost ledger remains incomplete"]
         quick, full = (engine.render(d, out, mode) for mode in ("quick", "full"))
-        for text in ("tuition（expense）：未量化（上界未定）",
-                     "2026/27 USD 72,450 for two semesters; 2027/28 pending",
-                     "Published tuition is USD 72,450 for two semesters",
+        self.assertIn("tuition（expense）：未量化（上界未定）", full)
+        self.assertIn("2026/27 USD 72,450 for two semesters; 2027/28 pending", full)
+        for text in ("未量化 tuition", "Published tuition is USD 72,450 for two semesters",
                      "适用 2026-09-01 至 2027-08-31",
                      "Tuition table, L205-244",
                      "https://example.edu/programmes/example"):
             self.assertIn(text, quick)
         self.assertTrue(full.startswith(quick))
 
-    def test_quick_prints_quantified_rows_without_agent_text(self):
+    def test_quick_summarizes_and_full_preserves_quantified_rows(self):
         d, out = base(), decision()
         d["budget"].update(ceiling=100000, target=90000)
         d["offers"][0]["costs"] = [row("tuition", "expense", [72450, 72450], month=10,
                                        basis="2026/27 published tuition")]
         quick = engine.render(d, out, "quick")
-        self.assertIn("tuition（expense）：72,450；2026/27 published tuition", quick)
+        self.assertIn("净支出 724.50 元", quick)
+        self.assertNotIn("expense", quick)
+        self.assertIn("tuition（expense）：72,450；2026/27 published tuition", engine.render(d, out, "full"))
 
     def test_quick_shows_costs_without_budget_limit(self):
         d, out = base(), decision()
@@ -596,7 +651,7 @@ class QuickReportCases(unittest.TestCase):
         quick = engine.render(d, out, "quick")
         self.assertIn("### 费用与预算", quick)
         self.assertIn("未提供金额上限或目标", quick)
-        self.assertIn("tuition（expense）：40", quick)
+        self.assertIn("净支出 0.40 元", quick)
         self.assertNotIn("余量", quick)
         self.assertTrue(engine.render(d, out, "full").startswith(quick))
 
@@ -607,9 +662,9 @@ class QuickReportCases(unittest.TestCase):
         out["conclusion"] = {"type": "defer", "choices": []}
         out["risks"] = ["Housing is still missing"]
         quick = engine.render(d, out, "quick")
-        self.assertIn("已列项目净现金小计 40–40（全期费用尚未核齐）", quick)
+        self.assertIn("已列项目支出小计 0.40 元（全期费用尚未核齐）", quick)
         self.assertIn("无法确认上限余量", quick)
-        self.assertNotIn("余量 60", quick)
+        self.assertNotIn("距上限还剩", quick)
         self.assertNotIn("上限通过", quick)
 
 
