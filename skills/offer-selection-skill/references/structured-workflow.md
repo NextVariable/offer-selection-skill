@@ -95,7 +95,8 @@ allows it; a comparison must remain conditional if dates affect the gate.
   use distinct timeline indices consistently across offers and milestones.
   A tied index means unknown order: the award may arrive too late. Never
   use the same index to guarantee that funds arrived first. No milestones means liquidity
-  unchecked. Stress results are separate from base feasibility.
+  unchecked. With a partial timeline, supply the missing dates and balances for
+  the listed payments before relying on a liquidity pass. Stress results are separate from base feasibility.
 - Offer: `id,title,country,operative_date,cost_complete,costs,gates`; optional
   `offsets_complete` is true only when all plausible material offsets have
   bounded amounts and times for the relevant cash checks.
@@ -158,7 +159,9 @@ value,competitiveness,evidence_ids` and optional `score`. Gate is computed
 acceptance value. Reserve `none` for supported rejection of every assessed
 path. Use `defer` for decisive missing evidence when no preference is
 defensible. On a near tie, cite affirmative reasons why outcomes are similar.
-Only add an integer when the evidence and core permit one.
+For either parity conclusion, cite confirmed support beyond eligibility for
+each offer and path. Keep optional scores within the same tier per path
+as defined in core. Only add an integer when the evidence and core permit one.
 
 ```text
 python3 scripts/decision.py plan case.json

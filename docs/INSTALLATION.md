@@ -13,14 +13,18 @@ cd offer-selection-skill
 
 接着按[运行安装器](#运行安装器)操作。
 
-## 安装 v2.0.0
+## 安装 v2.0.1
 
 打开终端，在一个尚无同名目录的位置下载正式标签：
 
 ```bash
-git clone --branch v2.0.0 --single-branch https://github.com/NextVariable/offer-selection-skill.git
+git clone --branch v2.0.1 --single-branch https://github.com/NextVariable/offer-selection-skill.git
 cd offer-selection-skill
 ```
+
+## 安装 v2.0.0
+
+如需复现旧版验收，将上方命令中的标签替换为 `v2.0.0`。
 
 ## 运行安装器
 

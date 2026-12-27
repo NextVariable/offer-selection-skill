@@ -1,6 +1,6 @@
 {
   "name": "offer-selection-skill",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "release_status": "stable",
   "description": "Compare postgraduate offers by what you can achieve before graduation. Check eligibility, costs, payment timing and what could change the choice.",
   "author": {"name": "Francis and OpenAI Codex"}

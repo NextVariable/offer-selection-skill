@@ -4,7 +4,7 @@ Offer Selection is the `offer-selection-skill` Agent Skill with an optional
 local decision Harness. Codex CLI is the formally supported host.
 Start with the [README](../README.md) and [repository governance](../AGENTS.md).
 
-v2.0.0 is stable and feature development is frozen. Use a public topic branch
+v2.0.1 is stable and feature development is frozen. Use a public topic branch
 and pull request for reviewed maintenance changes. Preserve historical audits
 and acceptance records. Disclose which checks ran and keep private research
 and raw Agent sessions outside the public repository.

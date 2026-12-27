@@ -192,7 +192,13 @@ def costs(offer, budget, shock=None):
             status = against(outflow, cash[0]) if against(outflow, cash[0]) == "pass" else "unresolved"
         milestones.append({"month": m, "outflow": outflow, "available": cash,
                            "status": bounded_status(status)})
+    # A later cumulative balance does not establish cash on an earlier due date.
+    covered = {m["month"] for m in milestones}
+    missing = [r["id"] for r in offer["costs"] if r["kind"] == "expense"
+               and r["id"] not in excluded and r["amount"][1] != 0 and r["month"] not in covered]
     gate = rollup([total_status, *(m["status"] for m in milestones)])
+    if milestones and missing and gate == "pass":
+        gate = "unresolved"
     basis = "ledger"
     if (gate == "unresolved" and budget["ceiling"] is None and not milestones
             and shock is None and offer["id"] in budget.get("affordable_by_user", [])):
@@ -202,7 +208,7 @@ def costs(offer, budget, shock=None):
             "target_status": bounded_status(against(net, budget.get("target"))), "budget_gate": gate,
             "budget_horizon": horizon, "excluded_cost_ids": excluded,
             "affordability_basis": basis, "milestones": milestones,
-            "cashflow_checked": bool(milestones)}
+            "cashflow_checked": bool(milestones) and not missing, "unchecked_cost_ids": missing}
 
 
 def inspect_source(source):
@@ -438,6 +444,7 @@ def validate(data, decision):
     texts(decision["risks"])
     evidence = indexed(data["evidence"])
     seen = {}
+    supported = set()
     for row in seq(decision["assessments"]):
         fields(row, ("offer", "path", "gate", "score_state", "stance", "value",
                      "competitiveness", "evidence_ids"), ("score",))
@@ -462,10 +469,11 @@ def validate(data, decision):
             item = evidence.get(cid)
             need(item and item["offer"] == oid and item["path"] in {path, "*"},
                  f"out-of-scope decision claim: {cid}")
+        if any(evidence[c]["state"] == "confirmed" and
+               evidence[c]["kind"] not in {"eligibility", "credential", "work", "timing"} for c in ids):
+            supported.add(key)
         if out == "recommend":
-            need(any(evidence[c]["state"] == "confirmed" and
-                     evidence[c]["kind"] not in {"eligibility", "credential", "work", "timing"} for c in ids),
-                 f"recommendation lacks a confirmed basis beyond eligibility: {key}")
+            need(key in supported, f"recommendation lacks a confirmed basis beyond eligibility: {key}")
         if "score" in row:
             need(state == "confirmed", "only confirmed score state permits integers")
             score = integer(row["score"], 100)
@@ -501,6 +509,12 @@ def validate(data, decision):
         need(all(x in {"recommend", "viable"} for x in seen.values())
              and all(p["score_state"] == "confirmed" for o in computed["offers"].values()
                      for p in o["paths"].values()), "comparison contains unresolved/rejected paths")
+        need(supported == seen.keys(), "parity requires confirmed support for each offer and path")
+        # Compare existing recommendation bands within a path, never infer parity from scores.
+        for path in data["goal"]["paths"]:
+            tiers = {sum(row["score"] >= boundary for boundary in (60, 70, 80, 90))
+                     for row in decision["assessments"] if row["path"] == path and "score" in row}
+            need(len(tiers) <= 1, f"parity conflicts with score tiers: {path}")
     if kind == "none":
         need(all(x == "reject" for x in seen.values()), "none requires every path rejected")
     if kind == "defer":
@@ -656,7 +670,8 @@ def budget_section(data, computed, decision, known):
         if missing:
             bits.append("未量化 " + "、".join(missing))
         if not cost["cashflow_checked"]:
-            bits.append("付款节点未核对")
+            pending = [c["basis"] for c in selected if c["id"] in cost["unchecked_cost_ids"]]
+            bits.append("付款节点未核对" + ("：" + "、".join(pending) if cost["milestones"] else ""))
         lines.append(f"- {offer['title']}：" + "；".join(bits))
         # Confirmed cost evidence already carried by the input: show the claim,
         # its applicable period and the opened scoped source. Unconfirmed rows
