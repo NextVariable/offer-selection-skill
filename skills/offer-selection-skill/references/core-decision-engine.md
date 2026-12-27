@@ -123,6 +123,8 @@ utility → score mapping.
 
 ## Budget
 
+### Cash arithmetic
+
 For supplied figures, separate **eventual net cost** from **cash due at
 each deadline**. Start with the stated original or remaining balance.
 An applied deposit is part of tuition. When switching, subtract payments
@@ -134,6 +136,8 @@ day or in the same month cannot cover earlier payments. If order is unclear,
 show the peak gap both ways. A hold restricts cash until release. Do not
 charge the same living expenses twice. Never
 treat a partial calculation as an all-in affordability decision.
+
+### Affordability decisions
 
 `Net Cash Cost = tuition + living cost + mandatory fees + other necessary cash expenses − scholarship/grant`.
 

@@ -1,12 +1,12 @@
 {
   "schema": "offer-decision/v1",
   "conclusion": {"type": "conditional", "choices": [{"offer": "b", "path": "private"}]},
-  "headline": "保留 B，等确认实习增量再决定是否接受。",
-  "reasons": ["A 的净支出虽低于上限，注册时仍缺 5 万且奖学金届时未到账。", "B 付款可安排，真正的就读价值取决于能否补实习短板。"],
-  "risks": ["B 的适用实习渠道尚未查实。"],
-  "reversal": "若 B 无法兑现与目标岗位相关的实践机会，比较先工作；若 A 获准延期支付，再重算现金流。",
+  "headline": "先保留 B。交押金前，确认你能否在秋招前做出一份可以展示的产品作品。",
+  "reasons": ["A 总共少花 4 万元，但注册要先交 35 万元。手上只有 30 万元，12 万元奖学金要注册后才发。", "B 的首笔付款是 20 万元。你已有一段辅助性实习，最缺的是自己负责过的项目。"],
+  "risks": ["B 即使有实习岗位，也可能需要再次筛选。"],
+  "reversal": "若 A 允许延期到奖学金到账后再付，重新比较两校。若 B 无法提供独立实践机会，也应比较先工作的方案。",
   "assessments": [
-    {"offer": "a", "path": "private", "gate": "fail", "score_state": "confirmed", "stance": "reject", "value": "预算付款节点已关闭该路径。", "competitiveness": "不进入职业价值排序。", "evidence_ids": []},
-    {"offer": "b", "path": "private", "gate": "pass", "score_state": "nrsy", "stance": "conditional", "value": "可能修复实习缺口，尚无查实的可及机会。", "competitiveness": "能否形成岗位相关成果待查。", "evidence_ids": ["recruit"]}
+    {"offer": "a", "path": "private", "gate": "fail", "score_state": "confirmed", "stance": "reject", "value": "注册资金不足，暂时无法入读。", "competitiveness": "不进入职业价值排序。", "evidence_ids": []},
+    {"offer": "b", "path": "private", "gate": "pass", "score_state": "nrsy", "stance": "conditional", "value": "若能独立分析用户需求并验证改进效果，面试时就能讲清自己的贡献。", "competitiveness": "能否形成岗位相关成果待查。", "evidence_ids": ["recruit"]}
   ]
 }

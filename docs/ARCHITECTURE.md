@@ -5,7 +5,7 @@ Offer Selection is a postgraduate offer comparison and decision **Agent Skill**
 [Skill entrypoint](../skills/offer-selection-skill/SKILL.md) checks scope
 before loading the decision engine on each turn. An explicit field lookup
 returns the requested facts with sources. A calculation on supplied terms
-uses only the budget section and cannot approve an offer. An ambiguous request ends with
+uses only the Cash arithmetic subsection and cannot approve an offer. An ambiguous request ends with
 one question. Advice and mixed requests use the full decision workflow.
 The host handles research and model execution. The decision module validates structured
 recommendations. The optional local Harness adds resumable research state.
@@ -110,10 +110,13 @@ is an orientation aid, not an alternative execution specification.
 
 ## Loading structure
 
-Only decision turns load the following files. For example, a comparison
-of published tuition can use the relevant university pages directly.
-An affordability question needs the full decision checks, even if the
-user asks for a one-line answer.
+The entrypoint chooses scope on each turn. A field lookup or a scope
+question needs no decision files. Supplied arithmetic uses only Cash
+arithmetic. A personal affordability judgment still requires core checks.
+For a clarification-only turn, defer the case schema and local execution.
+Load the structured contract for Python-backed decisions. The optional
+Harness instructions are at the end of that file. Without Python, use
+the manual fallback, with its limitations disclosed.
 
 - `core` owns *how to execute* — stages, gates, evidence states, research
   priority/stop, decision sufficiency, score and equivalence.
@@ -153,7 +156,7 @@ evals/                         Frozen behavioral evidence (private)
 internal/                      Audits, history and provenance (private)
 ```
 
-The loading diagram above uses paths relative to `skills/offer-selection-skill/`.
+The paths below are relative to the repository root.
 
 | Area | Contents |
 |---|---|

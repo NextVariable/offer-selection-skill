@@ -128,7 +128,7 @@ def rollup(states):
 
 
 def costs(offer, budget, shock=None):
-    """Same-month receipts are available only when confirmed before payment."""
+    """A tied timeline index leaves settlement order unknown."""
     gross = []
     awards = []
     opportunity = []
@@ -181,7 +181,9 @@ def costs(offer, budget, shock=None):
         m = node["month"]
         due = add((a if month is not None else (0, a[1]))
                   for month, a in gross if month is None or month <= m)
-        receipt = add((a if month is not None else (0, a[1]))
+        # A receipt tied with the deadline affects the best case only.
+        # Known order uses distinct indices, including within a calendar day.
+        receipt = add((a if month is not None and month < m else (0, a[1]))
                       for month, a in awards if month is None or month <= m)
         outflow = _net(due, receipt)
         cash = bounds(node["available"])
@@ -544,14 +546,34 @@ def scenario(base, change):
             "input": revised}
 
 
-STATUS_ZH = {"pass": "通过", "fail": "不通过", "unresolved": "待定"}
+STATUS_ZH = {"pass": "已核对的门槛通过", "fail": "条件不满足", "unresolved": "条件待核实"}
 IMPACT_ZH = {"critical": "关键", "material": "重要", "minor": "次要"}
 IMPACT_ORDER = {"critical": 0, "material": 1, "minor": 2}
 
 
-def money_range(value):
+PATH_ZH = {"private": "回国私企", "soe": "国央企及公共部门", "local": "当地就业", "phd": "博士深造"}
+
+
+def money(amount, currency):
+    # Exact integer formatting. Never assume an unknown currency has 100 minor units.
+    if currency == "CNY" and amount >= 1000000 and amount % 10000 == 0:
+        whole, fraction = divmod(amount, 1000000)
+        return f"{whole}.{fraction // 10000:02}".rstrip("0").rstrip(".") + " 万元"
+    if currency in {"JPY", "KRW"}:
+        return f"{amount:,} {currency}"
+    if currency not in {"CNY", "USD", "GBP", "EUR", "HKD", "AUD", "CAD", "SGD", "NZD", "CHF"}:
+        return f"{amount:,} {currency}（最小单位）"
+    whole, fraction = divmod(amount, 100)
+    digits = f"{whole:,}" + (f".{fraction:02}" if fraction else "")
+    return digits + (" 元" if currency == "CNY" else f" {currency}")
+
+
+def money_range(value, currency):
     low, high = value
-    return f"{low:,} 起（上界未定）" if high is None else f"{low:,}–{high:,}"
+    left = money(low, currency)
+    if high is None:
+        return left + " 起（上界未定）"
+    return left if low == high else left + "–" + money(high, currency)
 
 
 def applicable_label(item):
@@ -567,12 +589,12 @@ def applicable_label(item):
 def budget_section(data, computed, decision, known):
     budget = data["budget"]
     masters = budget.get("horizon") == "masters"
-    terms = ["口径：" + ("仅硕士阶段" if masters else "全项目"),
-             f"{budget['currency']} 最小货币单位"]
+    currency = budget["currency"]
+    terms = ["口径：" + ("仅硕士阶段" if masters else "全项目")]
     if budget.get("ceiling") is not None:
-        terms.append(f"上限 {budget['ceiling']:,}")
+        terms.append(f"上限 {money(budget['ceiling'], currency)}")
     if budget.get("target") is not None:
-        terms.append(f"目标 {budget['target']:,}")
+        terms.append(f"目标 {money(budget['target'], currency)}")
     if budget.get("ceiling") is None and budget.get("target") is None:
         terms.append("未提供金额上限或目标")
     lines = ["", "### 费用与预算", "", "- " + "；".join(terms)]
@@ -589,31 +611,43 @@ def budget_section(data, computed, decision, known):
         has_expenses = any(c["kind"] == "expense" for c in selected)
         complete = offer["cost_complete"] and has_expenses
         if complete:
-            bits = [f"净现金 {money_range(cost['cash'])}"]
+            bits = [f"净支出 {money_range(cost['cash'], currency)}"]
         elif has_expenses:
-            bits = [f"已列项目净现金小计 {money_range(cost['cash'])}（全期费用尚未核齐）"]
+            bits = [f"已列项目支出小计 {money_range(cost['cash'], currency)}（全期费用尚未核齐）"]
         else:
             bits = ["现金支出尚未量化"]
         if budget.get("ceiling") is not None:
             ceiling = budget["ceiling"]
-            if complete:
-                bits.append(f"上限{STATUS_ZH[cost['ceiling_status']]}")
             if not complete:
                 if low > ceiling and cost["budget_gate"] == "fail":
-                    bits.append(f"已列项目至少超出上限 {low - ceiling:,}")
+                    bits.append(f"已列项目至少超出上限 {money(low - ceiling, currency)}")
                 else:
                     bits.append("费用未核齐，无法确认上限余量")
             elif high is None and low <= ceiling:
                 bits.append("上界未定，无法确认余量")
             elif low > ceiling:
-                bits.append(f"超出至少 {low - ceiling:,}")
+                bits.append(f"超出至少 {money(low - ceiling, currency)}")
             elif high <= ceiling:
-                bits.append(f"余量 {ceiling - high:,}–{ceiling - low:,}")
+                bits.append(f"距上限还剩 {money_range((ceiling - high, ceiling - low), currency)}")
             else:
                 bits.append("区间跨越上限")
         if budget.get("target") is not None and complete:
-            bits.append(f"目标{STATUS_ZH[cost['target_status']]}")
-        bits.append(f"预算闸门{STATUS_ZH[cost['budget_gate']]}")
+            bits.append({"pass": "在目标内", "fail": "超过目标", "unresolved": "能否达到目标待核实"}[cost["target_status"]])
+        for milestone in cost["milestones"]:
+            if milestone["status"] != "pass":
+                gap = _net(milestone["outflow"], milestone["available"])
+                when = "当期" if milestone["month"] == 0 else f"付款节点 {milestone['month']}"
+                bits.append(f"{when}资金缺口 {money_range(gap, currency)}"
+                            if gap[1] != 0 else "付款资金待核实")
+                if milestone["status"] == "unresolved" and any(
+                        c["kind"] == "award" and c["month"] == milestone["month"] for c in selected):
+                    bits.append("请确认款项能否在缴费前到账")
+        if cost["budget_gate"] == "unresolved":
+            bits.append("能否负担待核实")
+        elif cost["budget_gate"] == "fail":
+            bits.append("现有资金安排不可行")
+        elif cost["cashflow_checked"]:
+            bits.append("付款可安排")
         if cost["affordability_basis"] == "user_affordability_attestation":
             bits.append("依据用户确认可负担")
         if cost["excluded_cost_ids"]:
@@ -624,9 +658,33 @@ def budget_section(data, computed, decision, known):
         if not cost["cashflow_checked"]:
             bits.append("付款节点未核对")
         lines.append(f"- {offer['title']}：" + "；".join(bits))
-        # Per-row ledger from the same verified decision input. This is rendered
-        # for every cost row, quantified or not, so a Quick report never depends
-        # on the Agent re-typing amounts by hand.
+        # Confirmed cost evidence already carried by the input: show the claim,
+        # its applicable period and the opened scoped source. Unconfirmed rows
+        # stay in the 待核实 section instead of being presented as costs.
+        ids = [cid for component in offer["costs"] for cid in component.get("evidence_ids", [])]
+        ids += cited.get(offer["id"], [])
+        ids += [cid for gate in offer["gates"] for cid in gate["evidence_ids"]]
+        for cid in dict.fromkeys(ids):
+            item = known.get(cid)
+            if not item or item["kind"] != "cost" or item["offer"] != offer["id"] \
+                    or item["state"] != "confirmed":
+                continue
+            sources = [src for src in item.get("sources", [])
+                       if src["authority"] in AUTHORITY and src["scope"] == item["scope"]
+                       and inspect_source(src)]
+            if not sources:
+                continue
+            lines.append(f"  - 依据：{item['claim']}（{applicable_label(item)}）")
+            for src in sources:
+                lines.append(f"    - {src['locator']} · <{src['url']}>")
+    return lines
+
+
+def cost_ledger(data, computed):
+    lines = ["", "### 费用明细（" + computed["currency"] + " 最小货币单位）"]
+    for offer in data["offers"]:
+        cost = computed["offers"][offer["id"]]["cost"]
+        lines.append("- " + offer["title"])
         for component in offer["costs"]:
             row_low, row_high = component["amount"]
             if row_high is None:
@@ -640,30 +698,22 @@ def budget_section(data, computed, decision, known):
             excluded = "；本预算口径排除" if component["id"] in cost["excluded_cost_ids"] else ""
             lines.append(f"  - {component['id']}（{component['kind']}{stage}）："
                          f"{amount}；{component['basis']}{excluded}")
-        # Confirmed cost evidence already carried by the input: show the claim,
-        # its applicable period and the opened scoped source. Unconfirmed rows
-        # stay in the 待核实 section instead of being presented as costs.
-        ids = [cid for component in offer["costs"] for cid in component.get("evidence_ids", [])]
-        ids += cited.get(offer["id"], [])
-        for cid in dict.fromkeys(ids):
-            item = known.get(cid)
-            if not item or item["kind"] != "cost" or item["offer"] != offer["id"] \
-                    or item["state"] != "confirmed":
-                continue
-            sources = [src for src in item.get("sources", [])
-                       if src["authority"] in AUTHORITY and src["scope"] == item["scope"]
-                       and inspect_source(src)]
-            if not sources:
-                continue
-            lines.append(f"  - 依据（{cid}）：{item['claim']}（{applicable_label(item)}）")
-            for src in sources:
-                lines.append(f"    - {src['authority']} · {src['locator']} · <{src['url']}>")
     return lines
 
 
 def gap_section(data, decision, computed, known):
     labels = {o["id"]: o["title"] for o in data["offers"]}
     gaps, seen = [], set()
+    for offer in data["offers"]:
+        for gate in offer["gates"]:
+            if gate["status"] != "unresolved":
+                continue
+            # The gate may have no claim yet, or only partial supporting facts.
+            if any(known[c]["state"] != "confirmed" and known[c]["impact"] != "minor"
+                   for c in gate["evidence_ids"]):
+                continue
+            label = PATH_ZH.get(gate["path"], "所有路径")
+            gaps.append((0, f"- {offer['title']} / {label}：{gate['scope']}（资格或条件待核实）"))
     for row in decision["assessments"]:
         path = computed["offers"][row["offer"]]["paths"][row["path"]]
         for cid in dict.fromkeys(row["evidence_ids"] + path["uncertain_evidence"]):
@@ -677,8 +727,9 @@ def gap_section(data, decision, computed, known):
                 continue
             seen.add(cid)
             state = "未确认" if item["state"] != "confirmed" else "来源未通过支持性核验"
+            label = PATH_ZH.get(item["path"], "所有路径")
             gaps.append((IMPACT_ORDER[item["impact"]],
-                         f"- {labels[row['offer']]} / {row['path']}：{item['claim']}"
+                         f"- {labels[row['offer']]} / {label}：{item['claim']}"
                          f"（{item['scope']}；{state}；影响{IMPACT_ZH[item['impact']]}）"))
     if not gaps:
         return []
@@ -687,38 +738,53 @@ def gap_section(data, decision, computed, known):
 
 def render(data, decision, mode):
     computed = validate(data, decision)
-    lines = [decision["headline"], "", f"结论类型：`{decision['conclusion']['type']}`"]
-    if decision["conclusion"]["choices"]:
-        labels = {o["id"]: o["title"] for o in data["offers"]}
-        lines += ["", "选择：" + "、".join(
-            f"{labels[c['offer']]} / {c['path']}" for c in decision["conclusion"]["choices"])]
+    lines = [decision["headline"]]
+    kind = decision["conclusion"]["type"]
+    labels = {o["id"]: o["title"] for o in data["offers"]}
+    label = {"recommend": "建议选择", "conditional": "有条件考虑", "parity_with_choice": "条件接近，倾向",
+             "equivalent": "暂无明显差异", "none": "均不建议接受", "defer": "暂缓决定"}[kind]
+    choices = [f"{labels[c['offer']]}（{PATH_ZH[c['path']]}）" for c in decision["conclusion"]["choices"]]
+    lines += ["", label + ("：" + "、".join(choices) if choices else "")]
     if decision["conclusion"].get("parity_basis"):
         lines += ["", "结果接近的依据：" + decision["conclusion"]["parity_basis"]]
-    for title, items in (("主要依据", decision["reasons"]), ("关键风险", decision["risks"]),
-                         ("翻转条件", [decision["reversal"]])):
-        lines.extend(["", f"### {title}", "", *(f"- {item}" for item in items)])
     known = indexed(data["evidence"])
     metadata = indexed(data["offers"])
-    labels = {oid: o["title"] for oid, o in metadata.items()}
-    constrained = [r for r in decision["assessments"]
-                   if r["gate"] != "pass" or r["score_state"] != "confirmed"]
-    if constrained:
-        lines.extend(["", "### 关键状态", "", *(
-            f"- {labels[r['offer']]} / {r['path']}：{r['gate']} · {r['score_state']}"
-            for r in constrained)])
+    lines.extend(["", *("- " + item for item in decision["reasons"]), "", "### 这份录取能改变什么", ""])
+    for row in decision["assessments"]:
+        status = STATUS_ZH[row["gate"]]
+        if row["score_state"] == "nrsy":
+            if row["gate"] == "pass":
+                status = "关键依据不足"
+            status += "，暂不评分"
+        elif row["score_state"] == "provisional":
+            status += "，初步判断"
+        if "score" in row:
+            status += f"，{row['score']} 分"
+        lines.append(f"- {labels[row['offer']]}（{PATH_ZH[row['path']]}，{status}）：{row['value']}")
     lines.extend(budget_section(data, computed, decision, known))
+    if decision["risks"]:
+        lines.extend(["", "### 关键风险", "", *("- " + risk for risk in decision["risks"])])
     lines.extend(gap_section(data, decision, computed, known))
-    cited = dict.fromkeys(i for r in decision["assessments"] for i in r["evidence_ids"])
+    lines.extend(["", "**何时改变选择**　" + decision["reversal"]])
+
+    # Gate evidence can be decisive even when the assessment cites a different claim.
+    cited = [cid for r in decision["assessments"] for cid in r["evidence_ids"]]
+    cited.extend(cid for o in data["offers"] for gate in o["gates"] for cid in gate["evidence_ids"])
     sources = {}
-    for cid in cited:
+    for cid in dict.fromkeys(cited):
         item = known[cid]
-        if item["state"] == "confirmed":
-            for src in item.get("sources", []):
-                if src["authority"] in AUTHORITY and src["scope"] == item["scope"] and inspect_source(src):
-                    sources.setdefault(src["url"], src["locator"])
+        if item["state"] != "confirmed" or item["kind"] == "cost":
+            continue  # Cost sources are already printed with their applicable period.
+        for src in item.get("sources", []):
+            if src["authority"] in AUTHORITY and src["scope"] == item["scope"] and inspect_source(src):
+                key = (item["offer"], item["path"], src["url"], src["locator"])
+                sources[key] = labels[item["offer"]] + " / " + PATH_ZH.get(item["path"], "所有路径")
     if sources:
-        lines.extend(["", "### 已核验来源", "", *(f"- {loc} · <{url}>" for url, loc in sources.items())])
+        lines.extend(["", "### 已核验来源", ""])
+        for (_, _, url, locator), scope in sources.items():
+            lines.append(f"- {scope} · {locator} · <{url}>")
     if mode == "full":
+        lines.extend(cost_ledger(data, computed))
         for row in decision["assessments"]:
             offer = computed["offers"][row["offer"]]
             lines += ["", f"### {labels[row['offer']]} / {row['path']}", "",
@@ -729,7 +795,9 @@ def render(data, decision, mode):
                       "- 路径门槛：" + json.dumps(offer["paths"][row["path"]]["checks"], ensure_ascii=False)]
             if "score" in row:
                 lines.append(f"- 分数：{row['score']}")
-            for cid in dict.fromkeys(row["evidence_ids"] + offer["paths"][row["path"]]["uncertain_evidence"]):
+            gate_ids = [cid for gate in metadata[row["offer"]]["gates"]
+                        if gate["path"] in {"*", row["path"]} for cid in gate["evidence_ids"]]
+            for cid in dict.fromkeys(row["evidence_ids"] + gate_ids + offer["paths"][row["path"]]["uncertain_evidence"]):
                 item = known[cid]
                 operative = item.get("operative_date", metadata[row["offer"]]["operative_date"])
                 period = item.get("period")
