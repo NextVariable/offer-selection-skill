@@ -52,50 +52,6 @@ artifacts only on request. If source access or a tool fails, recover in the
 same turn where possible, or name the unavailable check and keep the
 affected recommendation conditional.
 
-## Harness state (v2)
-
-When the host can run local Python and persist a private JSON file,
-`scripts/harness.py` wraps the same case, decision and report contract. It
-adds execution state only: research tasks, evidence checks, checkpoints,
-counterfactual isolation, privacy lifetime and an append-only trace. It never
-adds a second gate, cost or scoring rule; `decision.py` remains authoritative.
-
-- `init` validates the case and starts a state with a retention date.
-- `plan` classifies tasks as `hard_gate`, `decisive` or `optional`, records
-  dependencies, and reuses facts already confirmed.
-- `next --advance` returns the highest decision-value ready tasks and stops on
-  completion, a blocked route, or the round limit.
-- `record` accepts a tool-result contract. An unopened source or missing
-  locator cannot close a hard gate; errors retry up to the task limit.
-- `evidence` rechecks scope, period, freshness, authority and conflicts, then
-  propagates a downgrade through `decision.audit`.
-- `coverage` reports the required research contract per active path
-  (`confirmed` / `unresolved` / `not_applicable` / `missing`). A missing or
-  unresolved hard item blocks an unconditional recommendation; decisive gaps
-  are reported without blocking. `coverage --record` stores an explicit
-  disposition; `not_applicable` needs a human reason and reviewer.
-- `review` stores an auditable semantic review of one claim (source URL,
-  locator, reviewer type, supported/partial/unsupported/unresolved, time,
-  rationale, programme and intake). A review can lower certainty but never
-  promotes a claim to confirmed, and a model review is not official
-  confirmation.
-- `decide` refuses an unconditional recommendation while a hard-gate task or a
-  required hard research item is unresolved; a conditional conclusion with
-  explicit flip conditions stays available. It validates the decision with
-  `decision.py` and marks the stored decision stale if the case or evidence
-  later changes.
-- `report` renders Quick or Full from that one validated decision.
-- `scenario` stores a named counterfactual without mutating the base case.
-- `checkpoint` / `resume` preserve verified evidence and reopen expired facts.
-- `privacy --purge` removes the private profile; default retention is seven
-  days, not indefinite storage.
-- `trace` exposes research, source, evidence, gate, calculation, failure,
-  recovery and recommendation events.
-
-If the host cannot run the harness, follow the same conditions manually and
-disclose that state, checkpoints and programmatic rechecks were not executed.
-Do not present a simulated trace as a real execution.
-
 ## Case exchange schema
 
 The case and decision use `"schema":"offer-decision/v1"`. The CLI validates
@@ -188,6 +144,13 @@ Decision fields: `schema,conclusion,headline,reasons,risks,reversal,assessments`
 `conclusion:{type,choices,parity_basis?}`. Types `recommend,conditional,
 parity_with_choice,equivalent,none,defer`; choices are `{offer,path}` pairs.
 Headline/reversal are strings. Reasons/risks are arrays of concise strings.
+Write `value` in the user's language as one concrete change by graduation.
+Name the condition for gaining it, or the obstacle that blocks it. Use
+`competitiveness` for the separate assessment against the target market.
+Write `reversal` as a specific change in evidence or constraints and its
+consequence. Give the relevant authority and any known deadline in the
+risk or claim text. Do not expose internal identifiers in these sentences.
+
 An assessment for each offer/path has `offer,path,gate,score_state,stance,
 value,competitiveness,evidence_ids` and optional `score`. Gate is computed
 `pass/fail/unresolved`; score state `confirmed/provisional/nrsy`; stance
@@ -212,3 +175,47 @@ Change JSON: `{field,value}` where field is `country,career,ceiling,
 internships,phd_intent,prestige,risk_tolerance`. For a revised evidence/routing
 packet append `--reassessed changed-case.json`. When a Full Decision Audit
 includes a simulation, append its validated comparison to the rendered report.
+
+## Harness state (v2)
+
+When the host can run local Python and persist a private JSON file,
+`scripts/harness.py` wraps the same case, decision and report contract. It
+adds execution state only: research tasks, evidence checks, checkpoints,
+counterfactual isolation, privacy lifetime and an append-only trace. It never
+adds a second gate, cost or scoring rule; `decision.py` remains authoritative.
+
+- `init` validates the case and starts a state with a retention date.
+- `plan` classifies tasks as `hard_gate`, `decisive` or `optional`, records
+  dependencies, and reuses facts already confirmed.
+- `next --advance` returns the highest decision-value ready tasks and stops on
+  completion, a blocked route, or the round limit.
+- `record` accepts a tool-result contract. An unopened source or missing
+  locator cannot close a hard gate; errors retry up to the task limit.
+- `evidence` rechecks scope, period, freshness, authority and conflicts, then
+  propagates a downgrade through `decision.audit`.
+- `coverage` reports the required research contract per active path
+  (`confirmed` / `unresolved` / `not_applicable` / `missing`). A missing or
+  unresolved hard item blocks an unconditional recommendation; decisive gaps
+  are reported without blocking. `coverage --record` stores an explicit
+  disposition; `not_applicable` needs a human reason and reviewer.
+- `review` stores an auditable semantic review of one claim (source URL,
+  locator, reviewer type, supported/partial/unsupported/unresolved, time,
+  rationale, programme and intake). A review can lower certainty but never
+  promotes a claim to confirmed, and a model review is not official
+  confirmation.
+- `decide` refuses an unconditional recommendation while a hard-gate task or a
+  required hard research item is unresolved; a conditional conclusion with
+  explicit flip conditions stays available. It validates the decision with
+  `decision.py` and marks the stored decision stale if the case or evidence
+  later changes.
+- `report` renders Quick or Full from that one validated decision.
+- `scenario` stores a named counterfactual without mutating the base case.
+- `checkpoint` / `resume` preserve verified evidence and reopen expired facts.
+- `privacy --purge` removes the private profile; default retention is seven
+  days, not indefinite storage.
+- `trace` exposes research, source, evidence, gate, calculation, failure,
+  recovery and recommendation events.
+
+If the host cannot run the harness, follow the same conditions manually and
+disclose that state, checkpoints and programmatic rechecks were not executed.
+Do not present a simulated trace as a real execution.

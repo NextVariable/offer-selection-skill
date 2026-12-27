@@ -1,10 +1,10 @@
 {
   "schema": "offer-decision/v1",
   "as_of": "2026-11-22",
-  "profile": {"internships": ["one shallow placement"], "readiness": "moderate"},
+  "profile": {"internships": ["一段实习，主要协助整理资料，还没有能独立展示的项目"], "readiness": "已准备简历，缺少项目案例"},
   "goal": {
-    "paths": ["private"], "country": "China", "career": "broad private nontechnical",
-    "phd_intent": "no", "prestige": "neutral", "risk_tolerance": "moderate"
+    "paths": ["private"], "country": "China", "career": "民营企业产品运营，未指定雇主专业目录",
+    "phd_intent": "no", "prestige": "neutral", "risk_tolerance": "已准备简历，缺少项目案例"
   },
   "budget": {
     "currency": "CNY", "target": 60000000, "ceiling": 65000000,
@@ -13,30 +13,30 @@
   },
   "offers": [
     {
-      "id": "a", "title": "Fictional Offer A", "country": "China", "operative_date": "2027-09-01",
+      "id": "a", "title": "项目 A", "country": "China", "operative_date": "2027-09-01",
       "cost_complete": true,
       "costs": [
-        {"id": "first", "kind": "expense", "amount": [35000000, 35000000], "month": 0, "basis": "Fictional confirmed registration payment"},
-        {"id": "later", "kind": "expense", "amount": [31000000, 31000000], "month": 12, "basis": "Fictional remainder"},
-        {"id": "award", "kind": "award", "amount": [12000000, 12000000], "month": 1, "basis": "Fictional award paid after registration"}
+        {"id": "first", "kind": "expense", "amount": [35000000, 35000000], "month": 0, "basis": "注册时应付"},
+        {"id": "later", "kind": "expense", "amount": [31000000, 31000000], "month": 12, "basis": "后续必要支出"},
+        {"id": "award", "kind": "award", "amount": [12000000, 12000000], "month": 1, "basis": "注册后到账的奖学金"}
       ],
       "gates": [
-        {"id": "major", "path": "private", "scope": "broad private nontechnical", "kind": "eligibility", "status": "not_applicable", "evidence_ids": []}
+        {"id": "major", "path": "private", "scope": "民营企业产品运营，未指定雇主专业目录", "kind": "eligibility", "status": "not_applicable", "evidence_ids": []}
       ]
     },
     {
-      "id": "b", "title": "Fictional Offer B", "country": "China", "operative_date": "2027-09-01",
+      "id": "b", "title": "项目 B", "country": "China", "operative_date": "2027-09-01",
       "cost_complete": true,
       "costs": [
-        {"id": "first", "kind": "expense", "amount": [20000000, 20000000], "month": 0, "basis": "Fictional registration payment"},
-        {"id": "later", "kind": "expense", "amount": [38000000, 38000000], "month": 12, "basis": "Fictional remainder"}
+        {"id": "first", "kind": "expense", "amount": [20000000, 20000000], "month": 0, "basis": "注册时应付"},
+        {"id": "later", "kind": "expense", "amount": [38000000, 38000000], "month": 12, "basis": "后续必要支出"}
       ],
       "gates": [
-        {"id": "major", "path": "private", "scope": "broad private nontechnical", "kind": "eligibility", "status": "not_applicable", "evidence_ids": []}
+        {"id": "major", "path": "private", "scope": "民营企业产品运营，未指定雇主专业目录", "kind": "eligibility", "status": "not_applicable", "evidence_ids": []}
       ]
     }
   ],
   "evidence": [
-    {"id": "recruit", "offer": "b", "path": "private", "kind": "access", "scope": "programme internships for the target role", "state": "unresolved", "impact": "critical", "claim": "Access to an internship that repairs the primary gap is unknown"}
+    {"id": "recruit", "offer": "b", "path": "private", "kind": "access", "scope": "产品运营实习", "state": "unresolved", "impact": "critical", "claim": "向 B 项目办确认本届申请资格、名额和秋招前可完成的个人任务"}
   ]
 }

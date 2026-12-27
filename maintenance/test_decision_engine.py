@@ -538,6 +538,48 @@ class ScenarioCases(unittest.TestCase):
 
 
 class QuickReportCases(unittest.TestCase):
+    def test_quick_uses_the_validated_gain_for_each_path(self):
+        d, out = base(), decision()
+        d["goal"]["paths"].append("local")
+        d["offers"][0]["gates"].append({"id": "permit", "kind": "work", "path": "local",
+            "scope": "当地首期工作许可是否适用于该教学点", "status": "unresolved", "evidence_ids": []})
+        out["assessments"][0]["value"] = "可以补一份产品作品"
+        out["assessments"].append(dict(out["assessments"][0], path="local", gate="unresolved",
+            score_state="nrsy", stance="defer", value="能否留当地实习还待确认"))
+        out["risks"] = ["需核对教学点"]
+        quick = engine.render(d, out, "quick")
+        self.assertIn("可以补一份产品作品", quick)
+        self.assertIn("能否留当地实习还待确认", quick)
+        self.assertIn("当地首期工作许可是否适用于该教学点", quick)
+        self.assertIn("当地就业", quick)
+        self.assertTrue(engine.render(d, out, "full").startswith(quick))
+
+    def test_gate_source_is_visible_even_without_an_assessment_citation(self):
+        d, out = base(), decision()
+        gate = d["offers"][0]["gates"][0]
+        item = claim("eligible", kind="eligibility", scope=gate["scope"], path="private")
+        item["sources"][0].update(url="https://example.edu/eligibility", locator="Entry rule")
+        d["evidence"].append(item)
+        gate.update(status="pass", evidence_ids=["eligible"])
+        quick = engine.render(d, out, "quick")
+        self.assertIn("https://example.edu/eligibility", quick)
+        self.assertIn("Entry rule", quick)
+
+    def test_offer_wide_gap_is_not_assigned_to_the_first_path(self):
+        d, out = base(), decision()
+        d["goal"]["paths"].append("local")
+        d["offers"][0]["gates"].append(dict(d["offers"][0]["gates"][0], id="local", path="local"))
+        d["evidence"].append(claim("shared", state="unresolved", impact="critical",
+                                   claim="共同的毕业月份待确认", scope="两条路径"))
+        out["assessments"][0].update(score_state="nrsy", stance="defer")
+        out["assessments"].append(dict(out["assessments"][0], path="local"))
+        out.update(conclusion={"type": "defer", "choices": []}, risks=["日期不明"])
+        quick = engine.render(d, out, "quick")
+        self.assertEqual(quick.count("共同的毕业月份待确认"), 1)
+        self.assertIn("Offer A / 所有路径", quick)
+        self.assertNotIn("必要条件通过", quick)
+
+
     def test_currency_and_range_formatting_preserves_units_and_precision(self):
         self.assertEqual(engine.money_range((0, 1000000), "CNY"), "0 元–1 万元")
         self.assertEqual(engine.money(1000001, "CNY"), "10,000.01 元")

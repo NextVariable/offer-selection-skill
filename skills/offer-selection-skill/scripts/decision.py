@@ -546,7 +546,7 @@ def scenario(base, change):
             "input": revised}
 
 
-STATUS_ZH = {"pass": "通过", "fail": "不通过", "unresolved": "待定"}
+STATUS_ZH = {"pass": "已核对的门槛通过", "fail": "条件不满足", "unresolved": "条件待核实"}
 IMPACT_ZH = {"critical": "关键", "material": "重要", "minor": "次要"}
 IMPACT_ORDER = {"critical": 0, "material": 1, "minor": 2}
 
@@ -663,6 +663,7 @@ def budget_section(data, computed, decision, known):
         # stay in the 待核实 section instead of being presented as costs.
         ids = [cid for component in offer["costs"] for cid in component.get("evidence_ids", [])]
         ids += cited.get(offer["id"], [])
+        ids += [cid for gate in offer["gates"] for cid in gate["evidence_ids"]]
         for cid in dict.fromkeys(ids):
             item = known.get(cid)
             if not item or item["kind"] != "cost" or item["offer"] != offer["id"] \
@@ -703,6 +704,16 @@ def cost_ledger(data, computed):
 def gap_section(data, decision, computed, known):
     labels = {o["id"]: o["title"] for o in data["offers"]}
     gaps, seen = [], set()
+    for offer in data["offers"]:
+        for gate in offer["gates"]:
+            if gate["status"] != "unresolved":
+                continue
+            # The gate may have no claim yet, or only partial supporting facts.
+            if any(known[c]["state"] != "confirmed" and known[c]["impact"] != "minor"
+                   for c in gate["evidence_ids"]):
+                continue
+            label = PATH_ZH.get(gate["path"], "所有路径")
+            gaps.append((0, f"- {offer['title']} / {label}：{gate['scope']}（资格或条件待核实）"))
     for row in decision["assessments"]:
         path = computed["offers"][row["offer"]]["paths"][row["path"]]
         for cid in dict.fromkeys(row["evidence_ids"] + path["uncertain_evidence"]):
@@ -716,8 +727,9 @@ def gap_section(data, decision, computed, known):
                 continue
             seen.add(cid)
             state = "未确认" if item["state"] != "confirmed" else "来源未通过支持性核验"
+            label = PATH_ZH.get(item["path"], "所有路径")
             gaps.append((IMPACT_ORDER[item["impact"]],
-                         f"- {labels[row['offer']]} / {PATH_ZH[row['path']]}：{item['claim']}"
+                         f"- {labels[row['offer']]} / {label}：{item['claim']}"
                          f"（{item['scope']}；{state}；影响{IMPACT_ZH[item['impact']]}）"))
     if not gaps:
         return []
@@ -735,34 +747,42 @@ def render(data, decision, mode):
     lines += ["", label + ("：" + "、".join(choices) if choices else "")]
     if decision["conclusion"].get("parity_basis"):
         lines += ["", "结果接近的依据：" + decision["conclusion"]["parity_basis"]]
-    for title, items in (("主要依据", decision["reasons"]), ("关键风险", decision["risks"]),
-                         ("翻转条件", [decision["reversal"]])):
-        if items:
-            lines.extend(["", f"### {title}", "", *(f"- {item}" for item in items)])
     known = indexed(data["evidence"])
     metadata = indexed(data["offers"])
-    statuses = []
+    lines.extend(["", *("- " + item for item in decision["reasons"]), "", "### 这份录取能改变什么", ""])
     for row in decision["assessments"]:
-        status = "必要条件" + STATUS_ZH[row["gate"]]
-        if row["score_state"] != "confirmed":
-            status += "，暂不评分" if row["score_state"] == "nrsy" else "，仅作初步判断"
+        status = STATUS_ZH[row["gate"]]
+        if row["score_state"] == "nrsy":
+            if row["gate"] == "pass":
+                status = "关键依据不足"
+            status += "，暂不评分"
+        elif row["score_state"] == "provisional":
+            status += "，初步判断"
         if "score" in row:
             status += f"，{row['score']} 分"
-        statuses.append(f"- {labels[row['offer']]}（{PATH_ZH[row['path']]}）：{status}")
-    if statuses:
-        lines.extend(["", "### 关键条件", "", *statuses])
+        lines.append(f"- {labels[row['offer']]}（{PATH_ZH[row['path']]}，{status}）：{row['value']}")
     lines.extend(budget_section(data, computed, decision, known))
+    if decision["risks"]:
+        lines.extend(["", "### 关键风险", "", *("- " + risk for risk in decision["risks"])])
     lines.extend(gap_section(data, decision, computed, known))
-    cited = dict.fromkeys(i for r in decision["assessments"] for i in r["evidence_ids"])
+    lines.extend(["", "**何时改变选择**　" + decision["reversal"]])
+
+    # Gate evidence can be decisive even when the assessment cites a different claim.
+    cited = [cid for r in decision["assessments"] for cid in r["evidence_ids"]]
+    cited.extend(cid for o in data["offers"] for gate in o["gates"] for cid in gate["evidence_ids"])
     sources = {}
-    for cid in cited:
+    for cid in dict.fromkeys(cited):
         item = known[cid]
-        if item["state"] == "confirmed":
-            for src in item.get("sources", []):
-                if src["authority"] in AUTHORITY and src["scope"] == item["scope"] and inspect_source(src):
-                    sources.setdefault(src["url"], src["locator"])
+        if item["state"] != "confirmed" or item["kind"] == "cost":
+            continue  # Cost sources are already printed with their applicable period.
+        for src in item.get("sources", []):
+            if src["authority"] in AUTHORITY and src["scope"] == item["scope"] and inspect_source(src):
+                key = (item["offer"], item["path"], src["url"], src["locator"])
+                sources[key] = labels[item["offer"]] + " / " + PATH_ZH.get(item["path"], "所有路径")
     if sources:
-        lines.extend(["", "### 已核验来源", "", *(f"- {loc} · <{url}>" for url, loc in sources.items())])
+        lines.extend(["", "### 已核验来源", ""])
+        for (_, _, url, locator), scope in sources.items():
+            lines.append(f"- {scope} · {locator} · <{url}>")
     if mode == "full":
         lines.extend(cost_ledger(data, computed))
         for row in decision["assessments"]:
@@ -775,7 +795,9 @@ def render(data, decision, mode):
                       "- 路径门槛：" + json.dumps(offer["paths"][row["path"]]["checks"], ensure_ascii=False)]
             if "score" in row:
                 lines.append(f"- 分数：{row['score']}")
-            for cid in dict.fromkeys(row["evidence_ids"] + offer["paths"][row["path"]]["uncertain_evidence"]):
+            gate_ids = [cid for gate in metadata[row["offer"]]["gates"]
+                        if gate["path"] in {"*", row["path"]} for cid in gate["evidence_ids"]]
+            for cid in dict.fromkeys(row["evidence_ids"] + gate_ids + offer["paths"][row["path"]]["uncertain_evidence"]):
                 item = known[cid]
                 operative = item.get("operative_date", metadata[row["offer"]]["operative_date"])
                 period = item.get("period")

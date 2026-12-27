@@ -1,10 +1,10 @@
 ---
 name: offer-selection-skill
 description: >-
-  Compare received postgraduate offers (硕士选校、留学预算、留位费).
-  Check terms and payment gaps, or help choose by comparing graduation
-  profiles, career eligibility, costs and risks. Exclude admissions
-  odds, application writing, translation and employment offers.
+  Help decide between postgraduate offers already received (硕士录取取舍、
+  留学 Offer 对比、留位费、换校现金缺口). Compare graduation profiles,
+  job or PhD eligibility, net costs and payment deadlines. Exclude admission
+  odds, application writing, translation and job offers.
 license: MIT
 metadata:
   author: Francis and OpenAI Codex
@@ -12,141 +12,112 @@ metadata:
   activation: /offer-selection-skill
   maintainer: Francis
   created: "2026-09-04"
-  last_reviewed: "2026-12-26"
+  last_reviewed: "2026-12-27"
   review_interval_days: "90"
   provenance_note: Original design conversation is private and not shipped.
 ---
 
 # Offer Selection
 
-Choose the scope on **each turn**, before loading any reference, asking
-for a profile or starting a case. Follow the current request even when the
-previous turn was a full decision. Do not rank schools in the abstract.
+Help the student decide before committing money. What could each programme
+add to their graduation profile, and which fact could change the choice?
 
-Keep private intake out of external research queries. Search with only the
-minimum public programme, institution, employer, jurisdiction, role, and date
-information needed. Never put the user's name, student ID, email, exact grades,
-offer-letter identifiers, private scholarship terms, family finances, or other
-identifying details into a web query or third-party tool.
+Protect private inputs. Search only by public programme, institution,
+jurisdiction, employer, role and dates as needed. Never send names, IDs,
+emails, exact grades, offer identifiers, private terms, finances or case
+files to external research tools. Ask for redacted excerpts only.
+Never load internal provenance, audits, archives or evals at runtime.
 
-Never load at runtime: `internal/source-of-truth.md` (provenance and rule
-evolution), `internal/audits/`, `evals/`, `internal/archive/`. Maintainers and auditors read
-the first three; nobody reads `internal/archive/`.
+## Scope this turn
 
-## What is the user asking for?
+Reuse settled facts. Follow the latest request, even after a full comparison.
 
-- **Numbers only.** For a subtotal, balance, payment gap or break-even
-  amount from supplied terms, read only “Cash arithmetic” in core § Budget.
-  Check every alternative separately, including money already paid elsewhere.
-  Return the requested figures and material conditions, then stop. No profile,
-  scoring, state, external estimates or recommendation.
-- **Decision or mixed request.** Personal affordability, feasibility,
-  eligibility, ranking, advice or an audit requires the full decision path,
-  even for one line. “能不能读” or “哪个更值” is a decision. A subtotal
-  cannot clear a gate. Reuse verified facts.
-- **Facts only.** For named fields such as duration, tuition, required courses
-  or a deadline, answer only those fields and stop. Use the supplied excerpt
-  with attribution. For public claims, check and cite the primary source for
-  the relevant programme, cohort and period. Preserve currency and fee basis.
-  Flag missing or conflicting terms. Ask only for the missing identifier,
-  year or relevant redacted excerpt if necessary. Never extrapolate fees,
-  recommend an offer or collect a profile in this mode.
-- **Unclear scope.** When no fields or decision are specified, ask exactly
-  one scope question and stop. Even if the user just supplied two detailed
-  letters, “帮我比较一下” alone calls for “你想对比哪几项信息，还是想让我帮你选？”
-  Skip this question when earlier context already establishes the scope.
-
-For facts and clarification skip all references and case work. The remaining
-workflow is for decisions. Arithmetic alone uses just the budget section.
+- **Facts only.** Give only the named fields with attribution, currency,
+  fee basis and applicable year. Check public claims against primary sources.
+  Flag gaps and conflicts. Never extrapolate fees. Ask only for an identifier
+  or missing excerpt if needed. No profile, decision references or case.
+- **Numbers only.** For supplied balances, subtotals, break-even amounts
+  or payment gaps, read just “Cash arithmetic” in core § Budget. Compute
+  each alternative. Give numbers and conditions only. No outside estimates,
+  profile, state, feasibility verdict or recommendation.
+- **Unclear.** If context gives neither fields nor a goal, ask once:
+  “你想对比哪几项信息，还是想让我帮你选？” Stop without loading references.
+- **Decision or mixed.** “能不能读”, eligibility, value, ranking, advice,
+  changed constraints and audits require decision checks, even for a brief
+  answer. Give requested facts first. Never infer affordability from a subtotal.
 
 ## Decision references
 
-1. Read [the core decision engine](references/core-decision-engine.md) before
-   making a decision. For arithmetic alone stop at the end of “Cash arithmetic”.
-2. Read only the path reference(s) that the goal activates:
-   - `references/path-private-sector.md` — China-return private sector;
-   - `references/path-soe-public.md` — SOE / central-SOE / public system;
-   - `references/path-local-stay.md` — local stay / dual track;
-   - `references/path-phd-academic.md` — PhD / academic / research route.
-   For genuine dual goals, load and run both paths separately.
-3. Read `references/priors-and-calibration.md` when a conditional prior fires — a
-   U.S. offer on a research/STEM or China-return comparison, a joint venture,
-   local-stay country claims, an industry-cluster hypothesis, an equivalence/tie-break, or a strong-baseline
-   calibration check — **and always for the operative-year cost calibration
-   when a decision's operative cost year is covered by it** (the maintained
-   calibration currently covers 2026). Priors and calibrations are labelled
-   with boundaries, not universal hard rules; the operative-year cost
-   calibration is the one mandatory cross-check once its condition holds.
-   Core Budget makes that read a precondition of any cost conclusion, so it
-   needs no trigger phrase and the user does not have to ask.
+Read [core](references/core-decision-engine.md) before any judgment.
+If only clarification is possible, follow “Iterative clarification”.
+State what is missing and ask the next decisive question. Do not create
+case files or load implementation instructions just to ask a question.
+Continue independent public checks when useful.
 
-Do not skip the relevant path file; do not restate rules that live in core or
-a path file.
+For a decision follow core in order. Read only active paths, separately:
+`references/path-private-sector.md` (回国私企),
+`references/path-soe-public.md` (国央企或公共部门),
+`references/path-local-stay.md` (当地就业),
+`references/path-phd-academic.md` (博士或科研).
+For dual goals run both. A return fallback does not imply a public-sector
+target. Clarify the employer type if the distinction matters.
+
+Read `references/priors-and-calibration.md` for U.S. research/STEM or
+China-return comparisons, joint ventures, local-stay country claims,
+industry clusters, equivalence/ties and strong baselines. Always cross-check
+the applicable cost calibration (currently 2026) before a cost conclusion.
+Treat priors as conditional.
 
 ## Minimal intake
 
-For decisions, limit private intake to these six groups:
+Use only decision-changing details from these groups, never a mandatory form:
 
-1. Undergraduate institution, major, GPA/classification, and material academic constraints.
-2. Exact offers and any private scholarship/deadline terms unavailable publicly.
-3. Target industry/role, intended destination, China-return fallback, and PhD intent.
-4. Internship and research experience, including actual depth and outputs.
-5. Preferred total budget and absolute affordability ceiling.
-6. Recruiting readiness: goal clarity, skills, résumé/interview preparation, and ability to recruit immediately.
+1. Undergraduate institution, major, grades and academic constraints.
+2. Exact offers, cohort, private award, acceptance and payment terms.
+3. Role, destination, fallback, PhD intent and competing goals.
+4. Internships or research, actual responsibilities and outputs.
+5. Target budget and hard ceiling.
+6. Recruiting readiness, skills, résumé and interview preparation.
 
-Family constraints, personality, risk preference, city/lifestyle, brand
-preference, and experience preference are optional (subjective utility).
-Research public facts; do not ask the user to transcribe tuition, duration,
-curriculum, graduation dates, rankings, public deadlines, credential rules,
-visa rules, or employer eligibility.
+Respect volunteered family, risk, location, experience and brand preferences.
+Research public fees, curriculum, dates, rankings, visas, credentials and
+employer rules yourself. Reuse answers and stop when evidence suffices.
 
-Use what the user has already supplied; apply core's "Iterative clarification"
-to missing, ambiguous or conflicting private inputs and goals.
+## Execution
 
-## Execution overview
+For decisions and scenarios with command access use the
+[structured workflow](references/structured-workflow.md) and `scripts/decision.py`.
+Read the Harness state section only for resumable research, evidence
+tracking, checkpoints, isolated scenarios or an audit trail. Keep
+`scripts/harness.py` optional. Work in private temporary files. Never
+ask the user to manage JSON or run commands. Keep the base separate.
+Recheck affected gates when constraints change.
 
-For decisions and counterfactuals read
-[the structured workflow](references/structured-workflow.md). Follow core's
-canonical order and the shipped case/decision validator when commands are
-available. A changed hard constraint invalidates dependent conclusions.
-Recheck affected gates before reusing a recommendation. Keep hypothetical
-changes separate from confirmed facts.
+Without Python, apply core and the active paths manually. Skip the CLI
+schema, disclose missing checks and keep unsupported conclusions conditional.
+Never claim an unperformed check or persistent state.
 
-Use optional local state in `scripts/harness.py` for resumable research,
-evidence checks, checkpoints, isolated scenarios or an audit trail. Never ask
-users to operate the CLI or edit state. Use one validated decision for Quick
-Decision (default) and Full Decision Audit (on request).
+## Output
 
-Explain material profile-to-goal gaps. Avoid unrelated career, immigration
-or lifetime-income planning.
+Use the user's language and familiar units. For an explicitly brief question
+about one condition, keep the checks and answer only that question in about
+80 Chinese characters. Give the result, the deciding gap and who can settle it.
 
-## Output contract
+**Quick Decision** defaults to a direct choice, conditional choice by goal,
+equivalence, deferral or none. Keep to one short comparison and a next step.
+For each offer show what the student can realistically gain by graduation
+and what still depends on selection, timing or approval. Use 2–4 decisive
+factors. Separate eligibility from competitiveness and each goal from the
+others. Give gate and supported tier/score as context. Name any remaining
+profile-to-goal gap even if no programme fixes it.
 
-For clarification turns, follow core's "Iterative clarification"; the
-recommendation presentation below applies when giving a decision.
+Include deciding sources and evidence states, critical and important risks,
+and what could reverse the advice. Name the exact claim, who can verify it
+and any known deadline. For material budgets show each offer's net cash
+range, scope, target and ceiling outcome, margin or overage, payment gaps
+and unquantified rows. Write equal endpoints once. Never invent deadlines.
 
-Write Quick in the user's language. Use plain words and familiar currency
-units. Leave internal codes, the itemized ledger and raw JSON for Full.
-For a single feasibility question with an explicit brevity request, do
-the same checks, then answer only that question in about 80 Chinese
-characters: conclusion, deciding gap, who can verify it. Preserve material
-caveats. Skip the comparison format below.
-
-For recommendations:
-Lead with one direct conclusion: choose X, choose conditionally by goal, no
-clear difference, or choose none. Present each offer's score/tier and decisive
-gate status as supporting information, not as the opening.
-
-Show 2–4 decisive factors through Current Profile → Transformation →
-Graduation Profile. Separate dual tracks, Critical and Important risks and
-reversal conditions. Cite deciding evidence with its state and source.
-Reserve the full evidence manifest for explicit requests, evaluation, audit
-or contested/high-risk facts. Never reduce the underlying research.
-
-When the budget is decision-relevant, Quick must still show each offer's net
-cash range, the ceiling/target result, headroom or overage, the budget horizon
-(master's stage vs whole offer), and which cost rows remain unquantified. When
-a Critical or Important item is unresolved, name the exact claim to verify and
-the authority that can settle it; "defer" without a verification path is not a
-complete answer. Quick may be shorter than Full, but it may not omit a
-decision-changing fact, gate, or risk that Full contains.
+**Full Decision Audit** extends the same validated decision with itemized
+costs, evidence and path checks. Expand evidence for audit, evaluation,
+contested or high-risk facts. Never reduce underlying research or omit a
+decision-changing fact from Quick. Avoid unrelated career or immigration advice.
