@@ -32,16 +32,18 @@ Never load internal provenance, audits, archives or evals at runtime.
 
 Reuse settled facts. Follow the latest request, even after a full comparison.
 
-- **Facts only.** Give only the named fields with attribution, currency,
-  fee basis and applicable year. Check public claims against primary sources.
-  Flag gaps and conflicts. Never extrapolate fees. Ask only for an identifier
-  or missing excerpt if needed. No profile, decision references or case.
+- **Unclear.** Supplied facts are not requested fields. For a bare
+  “帮我比较一下” without an agreed scope, even after two detailed letters,
+  reply only “你想对比哪几项信息，还是想让我帮你选？” No table or references.
+- **Facts only.** For a verbatim request, quote only the requested text.
+  Otherwise give just the requested fields with source, applicable year,
+  currency and fee basis. Keep other fields out, even as table rows.
+  Verify public claims with primary sources. Flag gaps or conflicts without
+  extrapolating. No profile, decision references or case.
 - **Numbers only.** For supplied balances, subtotals, break-even amounts
   or payment gaps, read just “Cash arithmetic” in core § Budget. Compute
   each alternative. Give numbers and conditions only. No outside estimates,
   profile, state, feasibility verdict or recommendation.
-- **Unclear.** If context gives neither fields nor a goal, ask once:
-  “你想对比哪几项信息，还是想让我帮你选？” Stop without loading references.
 - **Decision or mixed.** “能不能读”, eligibility, value, ranking, advice,
   changed constraints and audits require decision checks, even for a brief
   answer. Give requested facts first. Never infer affordability from a subtotal.
