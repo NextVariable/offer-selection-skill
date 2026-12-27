@@ -93,6 +93,38 @@ class BudgetCases(unittest.TestCase):
         data["budget"].update(budget)
         return engine.analyze(data)["offers"]["a"]["cost"]
 
+    def test_partial_timeline_cannot_approve_registration(self):
+        root = SCRIPT.parents[3] / "docs/examples"
+        d, out = (engine.load(root / f"offer-demo.{part}.json") for part in ("case", "decision"))
+        d["budget"]["liquidity"].pop(0)
+        cost = engine.analyze(d)["offers"]["a"]["cost"]
+        self.assertEqual((cost["ceiling_status"], cost["budget_gate"]), ("pass", "unresolved"))
+        self.assertFalse(cost["cashflow_checked"])
+        for item in out["assessments"]:
+            item.update(gate="unresolved", score_state="nrsy", stance="conditional")
+        for mode in ("quick", "full"):
+            report = engine.render(d, out, mode)
+            self.assertIn("注册时应付", report)
+            self.assertNotIn("付款可安排", report)
+
+    def test_missing_timing_blocks_stale_recommendation_but_not_known_failure(self):
+        d = base()
+        d["budget"]["liquidity"] = [{"month": 0, "available": [100, 100]}]
+        d["offers"][0]["costs"].append(row("later", "expense", [30, 30], None))
+        with self.assertRaisesRegex(ValueError, "gate disagrees"):
+            engine.validate(d, decision())
+        d["budget"]["liquidity"][0]["available"] = [10, 10]
+        self.assertEqual(engine.analyze(d)["offers"]["a"]["cost"]["budget_gate"], "fail")
+
+    def test_only_in_scope_payments_require_coverage(self):
+        q = self.cost([row("fee", "expense", [60, 60], stage="masters"),
+                       row("zero", "expense", [0, 0], 1, stage="masters"),
+                       row("award", "award", [2, 2], 2, stage="masters"),
+                       row("later", "expense", [80, 80], 3, stage="doctoral")],
+                      horizon="masters", liquidity=[{"month": 0, "available": [65, 65]}])
+        self.assertTrue(q["cashflow_checked"])
+        self.assertEqual(q["budget_gate"], "pass")
+
     def test_exact_ceiling(self):
         self.assertEqual(self.cost([row("fee", "expense", [100, 100])])["budget_gate"], "pass")
 
@@ -410,6 +442,37 @@ class RecommendationCases(unittest.TestCase):
                                        "kind": "work", "status": "unresolved", "evidence_ids": []})
         result = engine.analyze(d)["offers"]["a"]["paths"]
         self.assertEqual([p["gate"] for p in result.values()], ["pass", "unresolved"])
+
+    def parity(self, kind="equivalent"):
+        d, out = base(), decision()
+        second_offer(d)
+        d["evidence"].append(claim("course_b", offer="b"))
+        if kind == "equivalent":
+            out["conclusion"]["choices"] = []
+            out["assessments"][0]["stance"] = "viable"
+        out["conclusion"].update(type=kind, parity_basis="Comparable supervised work")
+        out["assessments"].append(dict(out["assessments"][0], offer="b",
+                                       stance="viable", evidence_ids=["course_b"]))
+        return d, out
+
+    def test_parity_requires_positive_support_for_each_comparator(self):
+        for kind in ("equivalent", "parity_with_choice"):
+            d, out = self.parity(kind)
+            engine.validate(d, out)
+            out["assessments"][1]["evidence_ids"] = []
+            with self.assertRaisesRegex(ValueError, "parity requires confirmed"):
+                engine.validate(d, out)
+
+    def test_parity_cannot_span_score_tiers(self):
+        for kind in ("equivalent", "parity_with_choice"):
+            d, out = self.parity(kind)
+            a, b = out["assessments"]
+            for left, right in ((92, 62), (90, 89), (80, 79)):
+                a["score"], b["score"] = left, right
+                with self.assertRaisesRegex(ValueError, "tier"):
+                    engine.validate(d, out)
+            a["score"], b["score"] = 86, 85
+            engine.validate(d, out)
 
     def test_unknown_evidence_does_not_prove_equivalence(self):
         d, out = base(), decision()

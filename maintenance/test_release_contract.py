@@ -7,6 +7,9 @@ import re
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from maintenance import check_frontmatter as fm
 from pathlib import Path
 
 
@@ -63,6 +66,22 @@ class ReleaseContract(unittest.TestCase):
             self.assertTrue((package / "references" / dependency).is_file())
         core = (package / "references/core-decision-engine.md").read_text(encoding="utf-8")
         self.assertNotIn("Loaded on every run", core)
+
+    def test_frontmatter_rejects_invalid_fields(self):
+        text = (ROOT / "skills/offer-selection-skill/SKILL.md").read_text(encoding="utf-8")
+        for key, value, message in (
+            ("name", "x" * 65, "64 characters"), ("license", "[MIT]", "must be a string"),
+            ("compatibility", "x" * 501, "1-500"), ("compatibility", '""', "1-500"),
+            ("allowed-tools", "false", "must be a string"), ("metadata.author", "{}", "must be a string"),
+        ):
+            top, meta = fm.parse_frontmatter(text)
+            if key.startswith("metadata."):
+                meta["author"] = value
+            else:
+                top[key] = value
+            with self.subTest(key=key, value=value), patch.object(fm, "parse_frontmatter", return_value=(top, meta)):
+                with self.assertRaisesRegex(fm.CheckError, message):
+                    fm.check()
 
     def test_version_is_single_sourced(self):
         version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]

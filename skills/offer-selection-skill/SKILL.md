@@ -8,7 +8,7 @@ description: >-
 license: MIT
 metadata:
   author: Francis and OpenAI Codex
-  version: "2.0.0"
+  version: "2.0.1"
   activation: /offer-selection-skill
   maintainer: Francis
   created: "2026-09-04"

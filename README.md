@@ -31,7 +31,7 @@ bash maintenance/install.sh --platform codex
 
 新开一次 Codex 会话。完整决策需要联网研究、本地私有工作目录与 Python 3.10+。仅做离线示例可跳过安装。
 
-[Windows 与其他安装方式](docs/INSTALLATION.md) · [复现正式版 v2.0.0](docs/INSTALLATION.md#安装-v200) · [版本区别](docs/RELEASE_STATUS.md)
+[Windows 与其他安装方式](docs/INSTALLATION.md) · [安装固定版 v2.0.1](docs/INSTALLATION.md#安装-v201) · [版本区别](docs/RELEASE_STATUS.md)
 
 ## 使用示例
 

@@ -18,7 +18,8 @@
 
 ## 发布档案
 
-[更新记录](CHANGELOG.md) 区分尚未发布的修复和历史标签。验收记录只描述当时执行过的版本与环境。
+[更新记录](CHANGELOG.md) 列出各版本的修复与变更。验收记录只描述当时执行过的版本与环境。
 
+- **v2.0.1**　[维护说明](CHANGELOG.md#v201) · [固定版本安装](INSTALLATION.md#安装-v201)
 - **v2.0.0**　[发布说明](RELEASE_NOTES_V2.md) · [签核清单](RELEASE_CHECKLIST_V2.md) · [候选验收](V2_RC_ACCEPTANCE.md) · [独立审核](V2_INDEPENDENT_AUDIT.md) · [发布复核](V2_RELEASE_REVIEW.md)
 - **v1.0.0**　[发布说明](RELEASE_NOTES_V1.md) · [签核清单](RELEASE_CHECKLIST.md) · [发布审核](V1_RELEASE_AUDIT.md)

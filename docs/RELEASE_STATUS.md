@@ -1,6 +1,6 @@
 # 版本与使用范围
 
-当前正式版是 [v2.0.0](https://github.com/NextVariable/offer-selection-skill/releases/tag/v2.0.0)。
+当前正式版是 [v2.0.1](https://github.com/NextVariable/offer-selection-skill/releases/tag/v2.0.1)。
 
 **STABLE RELEASED / FEATURE FROZEN / MAINTENANCE MODE**
 
@@ -8,13 +8,18 @@
 
 | 来源 | 用途 |
 |---|---|
-| [主线](https://github.com/NextVariable/offer-selection-skill/tree/main) | 日常安装。包含已合并的维护修改，具体内容见[未发布记录](CHANGELOG.md#未发布)。 |
+| [主线](https://github.com/NextVariable/offer-selection-skill/tree/main) | 日常安装。包含已合并的维护修改，具体内容见[更新记录](CHANGELOG.md)。 |
+| [固定标签 v2.0.1](https://github.com/NextVariable/offer-selection-skill/tree/v2.0.1) | 复现包含付款节点与等价校验修复的维护版。 |
 | [固定标签 v2.0.0](https://github.com/NextVariable/offer-selection-skill/tree/v2.0.0) | 复现正式发布时的程序和规则。 |
 | 维护 PR | 在合并前，仅相应分支或提交包含这些修改。 |
 
 在仓库检出目录运行 `git rev-parse HEAD` 记录来源提交，再从该目录安装。维护期间主线和正式标签可能显示相同版本号。比较使用效果时同时记录提交、宿主、模型与工具权限。
 
-## 正式版验收
+## v2.0.1 维护范围
+
+沿用原有决策方法和安装标识。验证范围为离线决策、Harness、示例和安装流程。下方原生联网记录属于 v2.0.0，本次未重跑。
+
+## v2.0.0 正式版验收
 
 v2 保留 v1 的领域规则，新增可选的本地研究、证据检查、恢复与反事实执行工具。
 
