@@ -111,6 +111,8 @@ allows it; a comparison must remain conditional if dates affect the gate.
   constraint, including unresolved ones. Use `not_applicable` only if the
   active path rules explicitly make the gate irrelevant. Include a path
   assessment for every offer even if the only external gate is offer-wide.
+  A pass or fail requires direct confirmation. If a cited critical premise
+  is still a prior or unresolved, leave that gate unresolved.
 - Evidence: `id,offer,path,kind,scope,state,impact,claim`; optional
   `period:{from,through}, operative_date, sources, effect`.
   Kinds `programme,cost,academic,market,credential,work,eligibility,timing,
@@ -159,8 +161,9 @@ value,competitiveness,evidence_ids` and optional `score`. Gate is computed
 acceptance value. Reserve `none` for supported rejection of every assessed
 path. Use `defer` for decisive missing evidence when no preference is
 defensible. On a near tie, cite affirmative reasons why outcomes are similar.
-For either parity conclusion, cite confirmed support beyond eligibility for
-each offer and path. Keep optional scores within the same tier per path
+For either parity conclusion, cite confirmed outcome evidence beyond
+eligibility and cost for each offer and path. Cost can still distinguish
+offers after outcome parity is established. Keep scores in one tier per path
 as defined in core. Only add an integer when the evidence and core permit one.
 
 ```text

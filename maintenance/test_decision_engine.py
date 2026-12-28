@@ -376,6 +376,23 @@ class EvidenceCases(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "direct evidence"):
             engine.analyze(d)
 
+    def test_confirmed_fact_cannot_mask_a_critical_gate_assumption(self):
+        for status in ("pass", "fail"):
+            with self.subTest(status=status):
+                d = base()
+                d["evidence"] += [claim("list", "eligibility", "campus"),
+                                  claim("exception", "eligibility", "campus",
+                                        state="prior", impact="critical")]
+                gate = d["offers"][0]["gates"][0]
+                gate.update(scope="campus", status=status, evidence_ids=["list", "exception"])
+                with self.assertRaisesRegex(ValueError, "direct evidence"):
+                    engine.analyze(d)
+                revised = engine.audit(d)["input"]
+                self.assertEqual(revised["offers"][0]["gates"][0]["status"], "unresolved")
+                self.assertEqual(gate["status"], status)
+                d["evidence"][-1]["impact"] = "minor"
+                self.assertEqual(engine.analyze(d)["offers"]["a"]["paths"]["private"]["gate"], status)
+
     def test_missing_gate_roster_is_unknown(self):
         d = base()
         d["offers"][0]["gates"] = []
@@ -461,6 +478,17 @@ class RecommendationCases(unittest.TestCase):
             engine.validate(d, out)
             out["assessments"][1]["evidence_ids"] = []
             with self.assertRaisesRegex(ValueError, "parity requires confirmed"):
+                engine.validate(d, out)
+
+    def test_price_alone_does_not_establish_outcome_parity(self):
+        for kind in ("equivalent", "parity_with_choice"):
+            with self.subTest(kind=kind):
+                d, out = self.parity(kind)
+                d["evidence"].append(claim("fee_b", "cost", offer="b"))
+                out["assessments"][1]["evidence_ids"] = ["fee_b"]
+                with self.assertRaisesRegex(ValueError, "parity requires confirmed"):
+                    engine.validate(d, out)
+                out["assessments"][1]["evidence_ids"].append("course_b")
                 engine.validate(d, out)
 
     def test_parity_cannot_span_score_tiers(self):

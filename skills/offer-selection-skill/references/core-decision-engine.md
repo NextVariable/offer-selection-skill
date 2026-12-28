@@ -87,32 +87,21 @@ their owning stage; eligibility precedes competitiveness.
 
 ## Iterative clarification
 
-When missing, vague or conflicting private inputs could change a gate, target
-path, winner/equivalence, recommendation tier or decisive trade-off, continue
-Socratic clarification before settling the affected judgment. Do not substitute
-an assumption for an answer the user can provide. This can recur whenever a
-later stage exposes a decision-relevant ambiguity; it is not a one-time intake.
-Public facts remain the agent's research responsibility (SKILL.md: Minimal intake).
+Ask about private facts only when ambiguity, missing details or a conflict
+could change a gate, path, winner, equivalence, tier or decisive trade-off.
+Do this before settling the affected judgment, including if a new ambiguity
+arises later. Research public facts yourself (SKILL.md: Minimal intake).
 
-Use existing answers and normally ask only one or two high-decision-value
-questions per turn. Briefly explain what distinction matters, then adapt the
-next question to the answer. Use neutral, concrete trade-offs or ask for actual
-experience and outputs instead of repeating abstract labels. For example, if
-the user says both "stay locally" and "return to China is fine", ask which
-they would prefer if the local job were less aligned with their career goal.
-Do not steer toward a preferred offer or demand invented numerical weights.
-Surface conflicting goals, budgets or constraints without choosing the user's
-priority for them; check your interpretation when the distinction matters.
+State what is clear, explain the relevant distinction and ask one or two
+neutral questions at a time. Adapt to the answers. Ask about actual outputs
+or a concrete trade-off (e.g. a less aligned local job versus returning
+home), never invented weights. Check conflicting goals or constraints with
+the user. Do not choose priorities for them, steer, rank or score prematurely.
 
-Stop questioning once the decision is sufficiently supported, even if some
-intake fields remain incomplete. Do not re-ask settled questions unless new
-information creates a material conflict. If the user does not know, declines
-to answer or requests a best-effort answer now, explain the remaining limit
-and give conditional branches with their reversal conditions; apply Evidence
-state and decision sufficiency to the permitted score precision. Missing
-non-material details may use explicit assumptions. In a clarification turn,
-briefly state what is already clear and ask the next question without forcing
-a final ranking or score. Continue independent public research where useful.
+Stop when the decision is supported. Reuse settled answers unless contradicted.
+If the user cannot or will not answer, or wants a best effort now, give
+conditional branches, limits and reversal conditions. Apply Evidence state
+and decision sufficiency. Only assume non-material details, explicitly.
 
 ## Rule priority
 
@@ -162,70 +151,45 @@ increase); identify headroom, actionable mitigation and residual risk.
 A hypothetical stress overrun signals fragility, not confirmed infeasibility.
 Never impose a universal buffer or count hypothetical costs as base spending.
 
-Treat a user's current, all-in destination or programme cost range as primary
-decision input for their own affordability analysis unless it is internally
-inconsistent or excludes a material component. Public research should
-decompose, date, and sanity-check that range; it must not silently replace it
-with a generic low living-cost estimate. Reconcile tuition, realistic housing,
-insurance, visa, travel, recruiting/relocation and the actual programme period
-against the stated total. If the researched build-up differs materially from
-the user's range, show the disagreement and use an uncertainty range until the
-cause is resolved. Never present a precise total assembled from confirmed
-tuition plus unsupported or non-current living-cost assumptions as Confirmed.
-Destination cost levels are dynamic facts. The engine holds the rule; the
-dated numbers live in `references/priors-and-calibration.md`
-("Operative-year all-in cost calibration"), so a later year replaces or adds
-its own calibration without changing core.
+Use the user's current all-in programme or destination range as primary
+unless inconsistent or materially incomplete. Decompose and date it.
+Never silently substitute a generic estimate or claim a confirmed total
+from tuition plus speculative living costs.
 
-**Mandatory read.** Before a cost conclusion for an operative year covered by
-`references/priors-and-calibration.md`, read the dated calibration and cross-check
-it against a programme-specific component estimate. The calibration is a
-planning prior, not a confirmed market price or a mandatory opening total.
-Calculate exact tuition, actual months, realistic housing (including an
-accessible fallback), mandatory fees, insurance, visa, necessary travel,
-exchange-rate uncertainty and applicable scholarship. A university's minimum
-living-cost estimate alone does not establish this user's realistic total.
-Reconcile a material difference from the maintained range component by
-component; a well-supported estimate may supersede the range in either
-direction. Do not scale fixed tuition linearly with programme duration.
-If the destination has no row, use the same component and uncertainty standard;
-never borrow another country's total. Missing evidence stays unresolved, but
-an unknown component blocks the Budget Gate only if its plausible range can
-change affordability. A defensible upper bound may establish affordability
-without exact certainty; an unsupported assertion that costs "cannot be that
-high" may not. If a material discrepancy cannot be reconciled, retain the
-uncertainty range and conditional gate rather than choosing the convenient
-estimate. Skipping an applicable calibration check leaves cost conclusions
-unresolved.
+**Mandatory read.** Before a cost conclusion for a covered operative year,
+read “Operative-year all-in cost calibration” in
+`references/priors-and-calibration.md`. It is a planning prior, never a
+confirmed price or required starting total. Compare with an independently
+built estimate for each offer: exact tuition, actual months, realistic local
+housing (including an accessible fallback), other living costs, mandatory
+fees, insurance, visa, travel, recruiting/relocation, FX uncertainty and
+applicable awards. Do not scale fixed tuition by duration, substitute a
+university minimum for realistic costs, or let a destination range erase
+programme differences. Use the same standard without a calibration row.
+Never borrow another country's total.
 
-Use lower-bound arithmetic before debating a midpoint. Confirmed tuition plus
-unavoidable mandatory fees, net of the largest defensible applicable award,
-sets a cash-cost lower bound. Do not assume an unresolved award when proving
-affordability. Tuition must
-never be mistaken for, or nearly equated with, an all-in total. If that lower
-bound exceeds the Absolute Ceiling, the Budget Gate fails without needing a
-precise living-cost estimate. If tuition alone consumes most of the ceiling,
-add a realistic city-specific non-tuition range and describe the result as a
-material overrun when the full plausible range is materially above the
-ceiling—never as "slightly over" merely because an underestimated midpoint is
-close. For multiple offers, cost each offer independently: a destination-wide
-baseline does not erase unusually high or low programme tuition.
+First test the lower bound: confirmed tuition and unavoidable fees less
+the largest defensible applicable award. If it exceeds the Absolute Ceiling,
+fail the gate even without a living-cost estimate. Never assume an uncertain
+award to prove affordability. Tuition alone cannot establish all-in cost.
+When tuition consumes most of the ceiling, include realistic city-specific
+non-tuition ranges. If the whole plausible range materially exceeds the
+ceiling, say so regardless of a convenient low midpoint.
 
 ### Mandatory pre-output consistency check
 
-Before emitting a recommendation, re-check every offer against the following:
+For each offer reconcile any total outside the applicable calibration and
+any material disagreement with the user's range, component by component.
+Better evidence may override calibration in either direction. Skipped
+mandatory checks or unreconciled calibration departures cannot support a
+Budget Gate verdict. Show disagreements, retain uncertainty ranges and
+keep affected gates conditional.
 
-- For a decision whose operative cost year is covered by the operative-year
-  calibration, compare every stated total with it. A figure outside the
-  applicable range requires an explicit, component-level reconciliation;
-  without one it cannot support a Budget Gate result.
-- Apply the same component-evidence standard whether a destination has a
-  calibration row or not. Unresolved components need defensible bounds before
-  they can support affordability; tuition alone cannot establish an all-in
-  midpoint or a Budget Gate `pass`.
-- A range that straddles the Absolute Ceiling is `conditional/unresolved`, not
-  `pass`; a range wholly above it is `fail`; only a defensible range wholly
-  within it may pass on the available evidence.
+Unknown items stay unknown. They block affordability only if they could
+change it. Defensible bounds can settle the gate without exact figures.
+A range crossing the Absolute Ceiling is unresolved, one wholly above
+fails, and only a defensible range wholly within may pass. Check required
+payment dates separately.
 
 ## Gates
 
@@ -298,6 +262,11 @@ only by accessible/convertible value; do not reward capital the user already
 has. After sufficient strong relevant internships, the fourth/fifth ordinary
 placement has low marginal value.
 
+When timing matters, distinguish the graduation profile from what the
+student can actually show at the relevant application or interview. Check
+when individual work becomes usable. Compare feasible schedules on both
+sides before adding hypothetical extensions, placements or later cycles.
+
 ## Academic fit
 
 At transformation, check any decision-relevant gap between the user's
@@ -344,35 +313,22 @@ Classify every decision-relevant volatile fact as:
 - **Heuristic / Prior** — search hypothesis or experience prior; guides what
   to investigate or supports a bounded directional judgment, never a fact.
 
-**`Confirmed` is claim-scoped, not source-scoped.** It applies to the exact
-claim, population, channel, programme or degree, jurisdiction, and operative
-date that the cited source actually supports. Authority carried by an
-institution name alone is insufficient: a university home page, a top-level
-domain, a search-results page, a bare source name, or no URL at all does not
-confirm anything.
+**`Confirmed` is claim-scoped, not source-scoped.** Verify the exact claim,
+population, channel, programme/degree, jurisdiction and operative period.
+A homepage, top-level domain, search result, source name or missing URL
+cannot confirm a claim. Narrow partial support to what it proves and mark
+the remainder unresolved.
 
-Three consequences follow, and each is a hard rule:
-
-1. A source describing **internal recruitment** does not establish
-   **campus-recruiting eligibility**; a programme or university page does not
-   establish an exact Chinese credential-recognition name; programme existence
-   does not establish that programme's exact credential treatment; work right
-   does not establish employability or long-term stay; a faculty or lab existing
-   does not establish that this student can access it or that the supervisor is
-   recruiting.
-2. A third-party summary is not `Confirmed` merely because it claims to quote an
-   official source. Third-party aggregation, forums, experience posts,
-   marketing copy, and market common sense support `Heuristic / Prior` at most
-   unless the underlying primary source has actually been opened and checked.
-3. When a source supports only part of a claim, narrow the claim or label the
-   unsupported portion `Unresolved`. Partial support is not full support, and a
-   narrowed source must not be stretched back over the original claim.
-
-Dynamic facts carry an operative period: tuition, scholarship, programme
-structure, duration, recruiting eligibility, fresh-graduate status, employer
-major list, credential policy, visa/work-right rules, occupation list,
-application and graduation dates. A historical page does not automatically
-establish the current cycle, and an access date is not an operative date.
+- Internal recruitment does not prove campus eligibility. Programme pages
+  do not establish the exact recognized Chinese credential. Work rights do
+  not prove employability or long-term stay. A lab or faculty listing does
+  not prove student access or supervisor recruiting.
+- Third-party summaries (even quotations), forums, anecdotes, marketing
+  and common knowledge are priors at most. Open and check the primary source.
+- Date dynamic facts including fees, awards, structure, duration, recruiting
+  eligibility, fresh-graduate status, accepted majors, credentials, visas,
+  work rights, occupation lists, deadlines and graduation. Historical pages
+  need current-cycle applicability. Access date is not operative date.
 
 Then grade the decision impact of what is unresolved:
 
@@ -391,56 +347,26 @@ Then grade the decision impact of what is unresolved:
   winner/equivalence, tier, or critical risk
   → **Confirmed Score allowed**.
 
-**Path Closure Test (eligibility branch).** This test distinguishes loss of
-an actual target path from loss of one replaceable channel. It does not narrow
-the Critical definition above: uncertainty that can reverse whether an offer
-is worth accepting is Critical even if the career path remains open. Evaluate
-criticality for this user and path, not from the fact's type alone. Do not
-classify a fact as Critical merely because it concerns graduation timing,
-fresh-graduate status, recruiting cycles, or application windows. Ask: if this
-fact resolves adversely, does the user lose access to the target path itself,
-or only lose one channel / cycle / convenience within a broader still-viable
-path?
+**Path Closure Test (eligibility branch).** Assess impact per offer and
+path. An unresolved fact that could close the target applicant pool (e.g.
+a named employer's major directory or a required graduation window) is
+Critical, even when shared by both offers. An offer-wide constraint
+such as budget applies to every path using that offer. Preserve the score
+restriction on each affected path, show reversal branches and continue
+judging unaffected options.
 
-- If the entire evaluated target path can close — e.g. a specific SOE /
-  employer / fresh-graduate applicant pool where graduation timing or an
-  accepted-major directory determines whether the user may apply at all —
-  → **Critical uncertainty** → **No Responsible Score Yet** (or a conditional
-  recommendation with explicit branches), never a Confirmed/Provisional
-  numerical score on that path.
-- If only one recruiting channel, cycle, or convenience is affected while
-  materially viable alternatives remain — e.g. broad private-sector
-  return-China employment where one autumn-recruiting window is uncertain —
-  → usually **Material / execution risk**; give a Provisional Tier if the
-  impact is material. It is Critical if the user depends on that window or
-  losing it could change whether the offer is worth accepting at all.
-- If plausible resolutions cannot materially affect winner/equivalence/tier/
-  critical risk → **Non-material**.
+Loss of a replaceable cycle or channel within a viable broader path (e.g.
+one autumn window in private-sector recruiting) is usually Material
+execution risk if it affects the comparison, Non-material if it cannot.
+It is Critical if the user depends on that window or losing it could
+change whether to accept at all. Timing alone never determines the grade.
 
-Symmetry does not downgrade Critical to Material: a fact that affects two
-offers in the same direction is not merely Material just because it is common
-to both. If it can independently close the entire target path for one or both
-offers — for example both offers missing the same specific recruiting cycle
-that the user's target actually depends on, so neither can enter that applicant
-pool — it remains **Critical at the path level**. But the same timing fact is
-not Critical on a path where viable alternative channels keep the path open;
-there apply the worth-accepting test before assigning Material or Non-material.
-
-Apply the impact test per offer and path. An offer-wide feasibility condition
-such as affordability affects every path that uses that offer. Preserve the
-score restriction in each affected path while describing conditional strengths.
-Maintain an unknown decisive hard gate as unresolved and show the branches;
-continue judging any unaffected option. For incomplete market evidence, use relevant, converging observations
-and labelled priors to infer a direction if warranted. Explain the mechanism,
-confidence and the plausible evidence that could reverse it. A direction that
-survives plausible variation can be stated now; a direction that depends on a
-material assumption is provisional or conditional under the states above.
-Absence of exact market data proves neither parity nor disparity. A concrete
-conclusion and a precise score have separate evidence requirements.
-
-Principle: **Confirmed Score requires decision-sufficient evidence, not
-complete fact certainty.** Research targets decision value, not fact
-completeness.
+Use converging market observations and labelled priors where warranted.
+Explain mechanism, confidence and reversal evidence. State directions
+robust to plausible variation, qualify ones dependent on material
+assumptions. Absence of exact data proves neither parity nor disparity.
+**Confirmed Score requires decision-sufficient evidence, not complete
+fact certainty.** A supported direction need not support an exact score.
 
 ## Research priority
 
@@ -546,26 +472,12 @@ continue-applying, and change-target.
 
 ### Recommendation–Score Consistency
 
-Recommendation precedes score mapping. A score and its tier are a
-representation of the recommendation, never an independent engine that derives
-the recommendation. The ordering is `Evidence → Recommendation → Score State →
-Score`; never `Score → Recommendation`.
-
-- If offers are judged **Decision Equivalent / No Meaningful Difference** on a
-  path, the score/tier presentation must stay consistent with that judgment:
-  same tier, close scores, or a stated weak directional preference — never a
-  numeric gap that crosses a recommendation-tier boundary and visually creates
-  a preference the evidence did not support.
-- A numerical difference must not express a stronger preference than the
-  evidence-based recommendation. If you write "basically no difference / near
-  equivalence" while assigning two distinct recommendation tiers, the
-  representation contradicts the judgment — reconcile them.
-- If independent evidence actually supports a **material tier difference**,
-  then it is not Decision Equivalence: revisit and state the recommendation
-  honestly rather than mechanically compressing the scores.
-- Do not use a fixed numerical distance (e.g. "≤N points = equivalent") to
-  define equivalence. Equivalence is an evidence judgment, not a score-arithmetic
-  rule.
+Map the recommendation to scores only after deciding. Never express
+more separation than the evidence supports. For Decision Equivalence
+on a path, keep scores close and within the same tier. A weak preference
+can be stated directly. Never define equivalence by numerical distance.
+If evidence supports a material tier difference, revisit the equivalence
+judgment rather than compressing scores.
 
 ## Priors as conditional evidence
 

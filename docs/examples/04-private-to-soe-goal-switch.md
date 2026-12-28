@@ -38,3 +38,16 @@ The winner can flip when the goal flips:
   researches the actual gate, not a prestige proxy.
 - Brand can compensate a *competitiveness* weakness, never a failed
   *eligibility* gate.
+
+## Check the private-sector tie-break
+
+Keep the student's goal fixed at a general private-sector product role.
+Change only the information available about these two fictional offers.
+
+| What is known | Expected answer |
+|---|---|
+| Similar recognition and cost. A advertises company projects. B advertises technical courses. | Neither label settles the choice. Ask about personal responsibilities, deliverables before recruiting and actual coursework. |
+| A confirms the student can own and present a project before applications. B offers lectures only. The student lacks hands-on work. | Compare the verified project against the student's gap. Do not let a course preference override that difference. |
+| Instead, both have comparable practical outputs, recruiting access and risks. B confirms hands-on programming and data analysis. | A limited preference for B is defensible. Do not convert classwork to employment experience or a hiring guarantee. |
+
+Apply the [private-sector path](../../skills/offer-selection-skill/references/path-private-sector.md#major-eligibility-gate-scope) separately from any named employer's eligibility check.
