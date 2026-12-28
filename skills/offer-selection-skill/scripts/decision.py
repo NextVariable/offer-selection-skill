@@ -315,6 +315,11 @@ def case_model(data):
     return paths, offers, evidence
 
 
+def gate_supported(support):
+    return (any(s["state"] == "confirmed" for s in support)
+            and not any(s["state"] != "confirmed" and s["impact"] == "critical" for s in support))
+
+
 def analyze(data):
     paths, offers, evidence = case_model(data)
     budget = data["budget"]
@@ -348,8 +353,7 @@ def analyze(data):
                      f"wrong evidence for gate {row['id']}: {cite}")
                 support.append(item)
             if row["status"] in {"pass", "fail"}:
-                need(any(s["state"] == "confirmed" for s in support)
-                     and not any(s["state"] == "unresolved" and s["impact"] == "critical" for s in support),
+                need(gate_supported(support),
                      f"decided gate lacks sufficient direct evidence: {row['id']}")
         for path in paths:
             relevant = [g for g in gate_rows.values() if g["path"] in {path, "*"}]
@@ -390,9 +394,7 @@ def audit(data):
         oid = offer["id"]
         for gate in offer["gates"]:
             support = [evidence[c] for c in gate["evidence_ids"]]
-            if gate["status"] in {"pass", "fail"} and (
-                    not any(e["state"] == "confirmed" for e in support)
-                    or any(e["state"] == "unresolved" and e["impact"] == "critical" for e in support)):
+            if gate["status"] in {"pass", "fail"} and not gate_supported(support):
                 gate["status"] = "unresolved"
                 changes.append({"offer": oid, "gate": gate["id"], "reasons": ["support unresolved"]})
         for cost in offer["costs"]:
@@ -444,7 +446,7 @@ def validate(data, decision):
     texts(decision["risks"])
     evidence = indexed(data["evidence"])
     seen = {}
-    supported = set()
+    outcome_support = set()
     for row in seq(decision["assessments"]):
         fields(row, ("offer", "path", "gate", "score_state", "stance", "value",
                      "competitiveness", "evidence_ids"), ("score",))
@@ -469,11 +471,12 @@ def validate(data, decision):
             item = evidence.get(cid)
             need(item and item["offer"] == oid and item["path"] in {path, "*"},
                  f"out-of-scope decision claim: {cid}")
-        if any(evidence[c]["state"] == "confirmed" and
-               evidence[c]["kind"] not in {"eligibility", "credential", "work", "timing"} for c in ids):
-            supported.add(key)
+        basis = {evidence[c]["kind"] for c in ids if evidence[c]["state"] == "confirmed"}
+        basis -= {"eligibility", "credential", "work", "timing"}
+        if basis - {"cost"}:
+            outcome_support.add(key)
         if out == "recommend":
-            need(key in supported, f"recommendation lacks a confirmed basis beyond eligibility: {key}")
+            need(basis, f"recommendation lacks a confirmed basis beyond eligibility: {key}")
         if "score" in row:
             need(state == "confirmed", "only confirmed score state permits integers")
             score = integer(row["score"], 100)
@@ -509,7 +512,8 @@ def validate(data, decision):
         need(all(x in {"recommend", "viable"} for x in seen.values())
              and all(p["score_state"] == "confirmed" for o in computed["offers"].values()
                      for p in o["paths"].values()), "comparison contains unresolved/rejected paths")
-        need(supported == seen.keys(), "parity requires confirmed support for each offer and path")
+        need(outcome_support == seen.keys(),
+             "parity requires confirmed support beyond eligibility and cost for each offer and path")
         # Compare existing recommendation bands within a path, never infer parity from scores.
         for path in data["goal"]["paths"]:
             tiers = {sum(row["score"] >= boundary for boundary in (60, 70, 80, 90))

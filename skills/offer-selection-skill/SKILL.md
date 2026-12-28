@@ -12,7 +12,7 @@ metadata:
   activation: /offer-selection-skill
   maintainer: Francis
   created: "2026-09-04"
-  last_reviewed: "2026-12-27"
+  last_reviewed: "2026-12-29"
   review_interval_days: "90"
   provenance_note: Original design conversation is private and not shipped.
 ---
@@ -50,13 +50,18 @@ Reuse settled facts. Follow the latest request, even after a full comparison.
 
 ## Decision references
 
-Read [core](references/core-decision-engine.md) before any judgment.
+Read [core](references/core-decision-engine.md) **on its own** before any
+judgment. Bundling this long file with other references can truncate it.
+Reuse rules already in context across offers, paths and follow-ups. If a
+read was clipped, request just the missing sections. Repeating the same
+clipped request cannot recover them. Flag any missing checks.
 If only clarification is possible, follow “Iterative clarification”.
 State what is missing and ask the next decisive question. Do not create
 case files or load implementation instructions just to ask a question.
 Continue independent public checks when useful.
 
-For a decision follow core in order. Read only active paths, separately:
+Follow core in order. Then load only the active path files and applicable
+priors, together if they fit. Evaluate each path separately:
 `references/path-private-sector.md` (回国私企),
 `references/path-soe-public.md` (国央企或公共部门),
 `references/path-local-stay.md` (当地就业),

@@ -38,15 +38,20 @@ internship capital, recruiting access/readiness, cost and risk remain the main
 comparison. A brokerage industry label alone does not activate the SOE path;
 use the actual employer/channel to route it.
 
-**Technical-course preference.** When those core factors are materially close,
-prefer substantive tech-related subjects (for example, actual programming,
-data analysis or technical systems content). This is a positive course
-preference, not a major gate, guaranteed hiring advantage, fixed bonus or proof
-of product/operations experience. Verify actual content; an AI/Data programme
-name alone does not qualify. Other subject areas receive no mismatch penalty.
-Actual accessible internships and project outputs may count as role evidence,
-but classroom learning must not be relabelled as work experience. Technical
-employment itself follows the Technical section below.
+**Technical-course preference.** Use this tie-break only when evidence
+supports a close comparison on the core factors above. Similar fees and
+recognition alone do not establish that. If an unknown difference in
+accessible experience, recruiting readiness or risk could change the choice,
+leave the tie-break unused, even for a weak lean. State what to verify and
+how the alternatives would change the decision. Other supported advantages
+still count.
+
+When close, prefer verified substantive technical training (programming,
+data analysis or systems). A title or unspecified “technical courses” alone
+is insufficient. Never apply a major gate, add fixed points or penalize
+other fields on this basis. Classroom training is neither
+work experience nor a guaranteed hiring advantage. Count accessible project
+outputs on their own merits. For technical employment see Technical below.
 
 **Pre-output check.** Keep every otherwise eligible offer in the comparison
 through credential transformation, recruiting access, role evidence, cost/ROI
